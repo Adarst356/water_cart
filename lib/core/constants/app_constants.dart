@@ -1,0 +1,5 @@
+
+
+const String ANNOKEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3aGhvcmtrZHF6Y21xaXpzeWRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NzI3NjgsImV4cCI6MjA5NzM0ODc2OH0.G5gE60dk3WEXa-cbXLiHVwUJEtMoEN_HpGKnR5nvj68";
+const String BASE_URL = "https://dwhhorkkdqzcmqizsydk.supabase.co";
+
