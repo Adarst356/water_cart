@@ -117,28 +117,6 @@ class TextFieldWithLabel extends StatelessWidget {
           labelText: label,
           labelStyle: context.textStyle.bodyMedium,
           isDense: isDense,
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color:
-                  themeColor ??
-                  context.colorScheme.outline.withOpacityX(0.5),
-            ),
-            borderRadius: BorderRadius.circular(borderRadius),
-          ),
-          border: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: themeColor ?? context.colorScheme.primary,
-              width: 1.5,
-            ),
-            borderRadius: BorderRadius.circular(borderRadius),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: themeColor ?? context.colorScheme.primary,
-              width: 2,
-            ),
-            borderRadius: BorderRadius.circular(borderRadius),
-          ),
           hintText: hint?.toString() ?? "",
           hintStyle:
               hintTextStyle ??
@@ -251,36 +229,6 @@ class MobileTextFieldWithLabel extends StatelessWidget {
               ],
             ),
           ),
-
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.outlineVariant,
-            ),
-          ),
-
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.primary,
-              width: 2,
-            ),
-          ),
-
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.error,
-            ),
-          ),
-
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.error,
-              width: 2,
-            ),
-          ),
         ),
       ),
     );
@@ -381,36 +329,6 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
                   : Icons.visibility_outlined,
               color: context.colorScheme.outline,
               size: 20,
-            ),
-          ),
-
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.outlineVariant,
-            ),
-          ),
-
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.primary,
-              width: 2,
-            ),
-          ),
-
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.error,
-            ),
-          ),
-
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-              color: context.colorScheme.error,
-              width: 2,
             ),
           ),
         ),

@@ -5,8 +5,21 @@ import 'package:water_kart/core/theme/theme_extensions.dart';
 import 'package:water_kart/core/utils/extensions.dart';
 import 'package:water_kart/core/utils/spacing.dart';
 import 'package:water_kart/core/widgets/rounded_button.dart';
+
 import 'refer_and_earn_controller.dart';
 
+/// Refer & Earn Screen
+///
+/// Designed for:
+/// - Small phones
+/// - Large phones
+/// - Tablets
+/// - Portrait / landscape
+/// - Small / large system font sizes
+/// - Light / dark theme
+/// - Long dynamic text
+/// - Dynamic referral code
+/// - Dynamic stats
 class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
   const ReferAndEarnScreen({super.key});
 
@@ -14,191 +27,176 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colorScheme.surface,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          // 1. Immersive Animated Header
-          SliverAppBar(
-            expandedHeight: 300,
-            pinned: true,
-            stretch: true,
-            backgroundColor: context.colorScheme.primary,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-              onPressed: () => Get.back(),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              stretchModes: const [StretchMode.zoomBackground],
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      context.colorScheme.primary,
-                      context.colorScheme.primary.withOpacityX(0.8),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Stack(
+      appBar: AppBar(
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: const Text(
+            'Refer & Earn',
+            maxLines: 1,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+          ),
+          onPressed: () => Get.back(),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Decorative Background Shapes
-                    Positioned(
-                      top: -40,
-                      right: -40,
-                      child: CircleAvatar(
-                        radius: 100,
-                        backgroundColor: Colors.white.withOpacityX(0.1),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 40,
-                      left: -20,
-                      child: CircleAvatar(
-                        radius: 60,
-                        backgroundColor: Colors.white.withOpacityX(0.05),
-                      ),
-                    ),
+                    _buildHeroSection(context),
 
-                    // Main Header Content
-                    Center(
-                      child: SafeArea(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            FittedBox(
-                              child: Lottie.asset(
-                                'assets/json/reward_anim.json',
-                                height: 160,
-                                errorBuilder: (context, error, stackTrace) => const Icon(
-                                  Icons.card_giftcard_rounded,
-                                  size: 100,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Refer & Earn ₹100',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: context.textStyle.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                letterSpacing: -1,
-                              ),
-                            ),
-                            Text(
-                              'Pure water, shared rewards.',
-                              style: context.textStyle.bodyMedium?.copyWith(
-                                color: Colors.white.withOpacityX(0.8),
-                              ),
-                            ),
-                          ],
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        20,
+                        16,
+                        24,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildStatsGrid(context),
+
+                          const SizedBox(height: 28),
+
+                          _buildReferralCodeCard(context),
+
+                          const SizedBox(height: 28),
+
+                          _buildShareSection(context),
+
+                          const SizedBox(height: 28),
+
+                          _buildStepByStep(context),
+
+                          const SizedBox(height: 28),
+
+                          _buildNote(context),
+
+                          const SizedBox(height: 24),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
 
-          // 2. Overlapping Stats Card
-          SliverToBoxAdapter(
-            child: Transform.translate(
-              offset: const Offset(0, 20),
-              child: _buildStatsCard(context),
+            _buildBottomBar(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // HERO
+  // ---------------------------------------------------------------------------
+
+  Widget _buildHeroSection(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        24,
+      ),
+      decoration: BoxDecoration(
+        color: context.colorScheme.primary.withOpacityX(0.05),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(32),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: 140,
+            child: Lottie.asset(
+              'assets/json/reward_anim.json',
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) {
+                return FittedBox(
+                  fit: BoxFit.contain,
+                  child: Icon(
+                    Icons.card_giftcard_rounded,
+                    size: 80,
+                    color: context.colorScheme.primary,
+                  ),
+                );
+              },
             ),
           ),
 
-          // 3. Referral Ticket UI
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'SHARE YOUR UNIQUE CODE',
-                    style: context.textStyle.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: context.colorScheme.outline,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildReferralTicket(context),
+          const SizedBox(height: 12),
 
-                  const SizedBox(height: 40),
-
-                  // Quick Social Share Buttons
-                  Text(
-                    'QUICK SHARE',
-                    style: context.textStyle.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: context.colorScheme.outline,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildSocialGrid(context),
-
-                  const SizedBox(height: 48),
-
-                  // How it works
-                  Text(
-                    'HOW IT WORKS?',
-                    style: context.textStyle.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                  ),
-                  const SizedBox(height: 24),
-                  ...controller.steps.asMap().entries.map((entry) {
-                    return _buildStepItem(context, entry.key + 1, entry.value);
-                  }),
-
-                  const SizedBox(height: 32),
-                  _buildEligibilityNote(context),
-                ],
+          SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Text(
+                'Earn ₹100 Reward',
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: context.textStyle.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: context.colorScheme.primary,
+                ),
               ),
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          Text(
+            'Invite friends to join the purity revolution!',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            softWrap: true,
+            textAlign: TextAlign.center,
+            style: context.textStyle.bodyMedium?.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomBar(context),
     );
   }
 
-  Widget _buildStatsCard(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
+  // ---------------------------------------------------------------------------
+  // STATS
+  // ---------------------------------------------------------------------------
+
+  Widget _buildStatsGrid(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
         padding: const EdgeInsets.symmetric(
-          vertical: 24,
-          horizontal: 16,
-        ),
-        decoration: BoxDecoration(
-          color: context.colorScheme.surface,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacityX(0.12),
-              blurRadius: 30,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          horizontal: 12,
+          vertical: 20,
         ),
         child: Obx(
               () => Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: _statItem(
                   context,
-                  'EARNED',
+                  'Earned',
                   '₹${controller.totalEarned.value}',
-                  Icons.account_balance_wallet_rounded,
-                  Colors.green,
+                  context.customColors.success,
                 ),
               ),
 
@@ -207,9 +205,8 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
               Expanded(
                 child: _statItem(
                   context,
-                  'PENDING',
+                  'Pending',
                   '${controller.pendingReferrals.value}',
-                  Icons.hourglass_empty_rounded,
                   Colors.orange,
                 ),
               ),
@@ -219,10 +216,9 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
               Expanded(
                 child: _statItem(
                   context,
-                  'SUCCESS',
+                  'Success',
                   '${controller.successfulReferrals.value}',
-                  Icons.check_circle_rounded,
-                  Colors.blue,
+                  context.colorScheme.primary,
                 ),
               ),
             ],
@@ -236,173 +232,361 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
       BuildContext context,
       String label,
       String value,
-      IconData icon,
       Color color,
       ) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withOpacityX(0.1),
-            shape: BoxShape.circle,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 4,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Text(
+                value,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: context.textStyle.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: color,
+                ),
+              ),
+            ),
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
-        ),
-        const SizedBox(height: 12),
 
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: context.textStyle.titleLarge?.copyWith(
-            fontWeight: FontWeight.w900,
-          ),
-        ),
+          const SizedBox(height: 4),
 
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: context.textStyle.labelSmall?.copyWith(
-            color: context.colorScheme.outline,
-            fontWeight: FontWeight.bold,
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: context.textStyle.labelSmall?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
   Widget _vDivider(BuildContext context) {
-    return Container(height: 40, width: 1, color: context.colorScheme.outlineVariant.withOpacityX(0.4));
+    return Container(
+      width: 1,
+      height: 40,
+      margin: const EdgeInsets.symmetric(
+        horizontal: 4,
+      ),
+      color: context.colorScheme.outlineVariant.withOpacityX(0.5),
+    );
   }
 
-  Widget _buildReferralTicket(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-      decoration: BoxDecoration(
-        color: context.colorScheme.primary.withOpacityX(0.06),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.colorScheme.primary.withOpacityX(0.15), width: 1.5),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Ticket Holes
-          Positioned(left: -42, top: 0, bottom: 0, child: Center(child: CircleAvatar(radius: 10, backgroundColor: context.colorScheme.surface))),
-          Positioned(right: -42, top: 0, bottom: 0, child: Center(child: CircleAvatar(radius: 10, backgroundColor: context.colorScheme.surface))),
+  // ---------------------------------------------------------------------------
+  // REFERRAL CODE
+  // ---------------------------------------------------------------------------
 
-          Row(
+  Widget _buildReferralCodeCard(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          context,
+          'YOUR UNIQUE REFERRAL CODE',
+        ),
+
+        const SizedBox(height: 12),
+
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+          decoration: BoxDecoration(
+            color: context.colorScheme.secondary.withOpacityX(0.35),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: context.colorScheme.primary.withOpacityX(0.2),
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Obx(
-                      () => Text(
-                    controller.referralCode.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: context.textStyle.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 3,
-                      color: Colors.white,
+                      () => SizedBox(
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        controller.referralCode.value,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: context.textStyle.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2,
+                          color: context.colorScheme.onPrimary.withAlpha(255),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(width: 12),
-
-              Container(
-                height: 40,
-                width: 1.5,
-                color: context.colorScheme.primary.withOpacityX(0.2),
-              ),
-
               const SizedBox(width: 8),
 
-              IconButton(
-                onPressed: controller.copyCode,
-                icon: Icon(
-                  Icons.copy_all_rounded,
-                  color: context.colorScheme.primary,
-                  size: 26,
+              SizedBox(
+                height: 44,
+                child: ElevatedButton(
+                  onPressed: controller.copyCode,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.colorScheme.primary,
+                    foregroundColor: context.colorScheme.onPrimary,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                    ),
+                    minimumSize: const Size(
+                      0,
+                      44,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'COPY',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
-                tooltip: 'Copy referral code',
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSocialGrid(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      children: [
-        _socialBtn(context, 'WhatsApp', Icons.chat_bubble_outline_rounded, Colors.green),
-        _socialBtn(context, 'Instagram', Icons.camera_alt_outlined, Colors.purple),
-        _socialBtn(context, 'Facebook', Icons.facebook_outlined, Colors.blue),
-        _socialBtn(context, 'SMS', Icons.sms_outlined, Colors.orange),
+        ),
       ],
     );
   }
 
-  Widget _socialBtn(BuildContext context, String label, IconData icon, Color color) {
-    return SizedBox(
-      width: 65,
+  // ---------------------------------------------------------------------------
+  // SHARE SECTION
+  // ---------------------------------------------------------------------------
+
+  Widget _buildShareSection(BuildContext context) {
+    final socials = <_SocialItem>[
+      const _SocialItem(
+        icon: Icons.chat_bubble_outline_rounded,
+        label: 'WhatsApp',
+        color: Colors.green,
+      ),
+      const _SocialItem(
+        icon: Icons.camera_alt_outlined,
+        label: 'Instagram',
+        color: Colors.purple,
+      ),
+      const _SocialItem(
+        icon: Icons.facebook_outlined,
+        label: 'Facebook',
+        color: Colors.blue,
+      ),
+      const _SocialItem(
+        icon: Icons.sms_outlined,
+        label: 'SMS',
+        color: Colors.orange,
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          context,
+          'QUICK SHARE',
+        ),
+
+        const SizedBox(height: 16),
+
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
+
+            final itemWidth = availableWidth >= 360
+                ? 72.0
+                : availableWidth >= 300
+                ? 64.0
+                : 60.0;
+
+            return Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              crossAxisAlignment: WrapCrossAlignment.start,
+              spacing: 8,
+              runSpacing: 16,
+              children: socials.map(
+                    (social) {
+                  return SizedBox(
+                    width: itemWidth,
+                    child: _socialIcon(
+                      context,
+                      social.icon,
+                      social.label,
+                      social.color,
+                    ),
+                  );
+                },
+              ).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _socialIcon(
+      BuildContext context,
+      IconData icon,
+      String label,
+      Color color,
+      ) {
+    return InkWell(
+      onTap: controller.shareReferral,
+      borderRadius: BorderRadius.circular(16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          InkWell(
-            onTap: controller.shareReferral,
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              height: 60, width: 60,
-              decoration: BoxDecoration(
-                color: color.withOpacityX(0.1),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withOpacityX(0.2)),
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: color.withOpacityX(0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: color.withOpacityX(0.15),
               ),
-              child: Icon(icon, color: color, size: 30),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 28,
             ),
           ),
+
           const SizedBox(height: 8),
-          Text(label,  maxLines: 1,
+
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              label,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,style: context.textStyle.labelSmall?.copyWith(fontWeight: FontWeight.bold)),
+              textAlign: TextAlign.center,
+              style: context.textStyle.labelSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStepItem(BuildContext context, int step, Map<String, String> data) {
+  // ---------------------------------------------------------------------------
+  // STEPS
+  // ---------------------------------------------------------------------------
+
+  Widget _buildStepByStep(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(
+          context,
+          'HOW IT WORKS?',
+        ),
+
+        const SizedBox(height: 24),
+
+        ...controller.steps.asMap().entries.map(
+              (entry) => _buildStepRow(
+            context,
+            entry.key + 1,
+            entry.value,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStepRow(
+      BuildContext context,
+      int step,
+      Map<String, String> data,
+      ) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 28),
+      padding: const EdgeInsets.only(
+        bottom: 24,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 44, width: 44,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [context.colorScheme.primary, Colors.blueAccent]),
-              borderRadius: BorderRadius.circular(14),
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: CircleAvatar(
+              backgroundColor: context.colorScheme.primary,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$step',
+                  style: TextStyle(
+                    color: context.colorScheme.onPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             ),
-            child: Center(child: Text('$step', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18))),
           ),
-          const SizedBox(width: 20),
+
+          const SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(data['title']!, style: context.textStyle.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
-                const SizedBox(height: 6),
-                Text(data['desc']!, style: context.textStyle.bodySmall?.copyWith(color: context.colorScheme.outline, height: 1.5, fontSize: 13)),
+                Text(
+                  data['title'] ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
+                  style: context.textStyle.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  data['desc'] ?? '',
+                  softWrap: true,
+                  style: context.textStyle.bodySmall?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
               ],
             ),
           ),
@@ -411,22 +595,41 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
     );
   }
 
-  Widget _buildEligibilityNote(BuildContext context) {
+  // ---------------------------------------------------------------------------
+  // NOTE
+  // ---------------------------------------------------------------------------
+
+  Widget _buildNote(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.customColors.info.withOpacityX(0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.customColors.info.withOpacityX(0.1)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: context.customColors.info.withOpacityX(0.1),
+        ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: context.customColors.info, size: 22),
-          const SizedBox(width: 16),
+          Icon(
+            Icons.info_outline_rounded,
+            color: context.customColors.info,
+            size: 20,
+          ),
+
+          const SizedBox(width: 12),
+
           Expanded(
             child: Text(
-              'To earn rewards, your friends must complete their first successful 20L jar order.',
-              style: TextStyle(fontSize: 12, color: context.customColors.info, fontWeight: FontWeight.w600),
+              'Your friend must complete their first successful order for you to earn.',
+              softWrap: true,
+              style: context.textStyle.bodySmall?.copyWith(
+                color: context.customColors.info,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -434,18 +637,88 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
     );
   }
 
-  Widget _buildBottomBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-      decoration: BoxDecoration(
-        color: context.colorScheme.surface,
-        boxShadow: [BoxShadow(color: Colors.black.withOpacityX(0.08), blurRadius: 20, offset: const Offset(0, -10))],
-      ),
-      child: RoundedButton(
-        text: 'INVITE YOUR FRIENDS NOW',
-        onPressed: controller.shareReferral,
-        width: double.infinity,
+  // ---------------------------------------------------------------------------
+  // SECTION TITLE
+  // ---------------------------------------------------------------------------
+
+  Widget _buildSectionTitle(
+      BuildContext context,
+      String title,
+      ) {
+    return SizedBox(
+      width: double.infinity,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          maxLines: 1,
+          style: context.textStyle.labelSmall?.copyWith(
+            fontWeight: FontWeight.w900,
+            color: context.colorScheme.onSurfaceVariant,
+            letterSpacing: 1.2,
+          ),
+        ),
       ),
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // BOTTOM BAR
+  // ---------------------------------------------------------------------------
+
+  Widget _buildBottomBar(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          12,
+        ),
+        decoration: BoxDecoration(
+          color: context.colorScheme.surface,
+          border: Border(
+            top: BorderSide(
+              color: context.colorScheme.outlineVariant.withOpacityX(0.5),
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: context.colorScheme.shadow.withOpacityX(0.06),
+              blurRadius: 12,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: RoundedButton(
+            text: 'INVITE NOW',
+            onPressed: controller.shareReferral,
+            width: double.infinity,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// SOCIAL MODEL
+// -----------------------------------------------------------------------------
+
+class _SocialItem {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _SocialItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
 }

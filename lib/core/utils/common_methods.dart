@@ -322,15 +322,17 @@ Future<void> showConfirmationDialog({
 
 void showComingSoonDialog() {
   final context = Get.context;
+  if (context == null) return;
+
   Get.defaultDialog(
-    backgroundColor: context?.colorScheme.surface ?? Colors.white,
+    backgroundColor: context.colorScheme.surface,
     title: "Coming Soon",
-    titleStyle: TextStyle(color: context?.colorScheme.onSurface),
+    titleStyle: TextStyle(color: context.colorScheme.onSurface),
     middleText: "This feature will be available soon.",
-    middleTextStyle: TextStyle(color: context?.colorScheme.onSurface),
+    middleTextStyle: TextStyle(color: context.colorScheme.onSurface),
     textConfirm: "OK",
-    confirmTextColor: context?.customColors.onSuccess ?? Colors.white,
-    buttonColor: context?.customColors.success ?? const Color(0xFF42A048),
+    confirmTextColor: context.customColors.onSuccess,
+    buttonColor: context.customColors.success,
     onConfirm: () => Get.back(),
   );
 }
@@ -480,104 +482,212 @@ Future<void> showLogoutDialog({
     Dialog(
       elevation: 0,
       backgroundColor: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: context.colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 24,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 420,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              height: 48,
-              width: 48,
-              decoration: BoxDecoration(
-                color: context.colorScheme.error.withOpacityX(0.1),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Icon(
-                Icons.logout_rounded,
-                color: context.colorScheme.error,
-                size: 24,
-              ),
-            ),
-
-            Spacing.h16,
-
-            Text(
-              "Confirm Logout",
-              style: context.textStyle.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-
-            Spacing.h12,
-
-            Text(
-              "Are you sure you want to log out of your account?",
-              textAlign: TextAlign.center,
-              style: context.textStyle.bodyMedium?.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-
-            Spacing.h24,
-
-            Row(
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: context.colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () => Get.back(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: context.colorScheme.surfaceContainerHigh,
-                        foregroundColor: context.colorScheme.onSurface,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                Container(
+                  height: 48,
+                  width: 48,
+                  decoration: BoxDecoration(
+                    color: context.colorScheme.error.withOpacityX(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.logout_rounded,
+                    color: context.colorScheme.error,
+                    size: 24,
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      "Confirm Logout",
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: context.textStyle.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-                      child: const Text("Cancel"),
                     ),
                   ),
                 ),
 
-                Spacing.w12,
+                const SizedBox(height: 12),
 
-                Expanded(
-                  child: SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        await Supabase.instance.client.auth.signOut();
-
-                        StorageManager.removeUserData();
-
-                        Get.offAllNamed(AppRoutes.login);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: context.colorScheme.error,
-                        foregroundColor: context.colorScheme.onError,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: const Text(
-                        "Logout",
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
+                Text(
+                  "Are you sure you want to log out of your account?",
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                  style: context.textStyle.bodyMedium?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
+                ),
+
+                const SizedBox(height: 24),
+
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isCompact = constraints.maxWidth < 280;
+
+                    if (isCompact) {
+                      return Column(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: _logoutButton(
+                              context: context,
+                              text: "Cancel",
+                              backgroundColor:
+                              context.colorScheme.surfaceContainerHigh,
+                              foregroundColor:
+                              context.colorScheme.onSurface,
+                              onPressed: () => Get.back(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: _logoutButton(
+                              context: context,
+                              text: "Logout",
+                              backgroundColor:
+                              context.colorScheme.error,
+                              foregroundColor:
+                              context.colorScheme.onError,
+                              onPressed: () async {
+                                await Supabase
+                                    .instance
+                                    .client
+                                    .auth
+                                    .signOut();
+
+                                StorageManager.removeUserData();
+
+                                Get.offAllNamed(AppRoutes.login);
+                              },
+                              isPrimary: true,
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 48,
+                            child: _logoutButton(
+                              context: context,
+                              text: "Cancel",
+                              backgroundColor:
+                              context.colorScheme.surfaceContainerHigh,
+                              foregroundColor:
+                              context.colorScheme.onSurface,
+                              onPressed: () => Get.back(),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        Expanded(
+                          child: SizedBox(
+                            height: 48,
+                            child: _logoutButton(
+                              context: context,
+                              text: "Logout",
+                              backgroundColor:
+                              context.colorScheme.error,
+                              foregroundColor:
+                              context.colorScheme.onError,
+                              onPressed: () async {
+                                await Supabase
+                                    .instance
+                                    .client
+                                    .auth
+                                    .signOut();
+
+                                StorageManager.removeUserData();
+
+                                Get.offAllNamed(AppRoutes.login);
+                              },
+                              isPrimary: true,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     ),
     barrierDismissible: true,
+  );
+}
+
+Widget _logoutButton({
+  required BuildContext context,
+  required String text,
+  required Color backgroundColor,
+  required Color foregroundColor,
+  required VoidCallback onPressed,
+  bool isPrimary = false,
+}) {
+  return ElevatedButton(
+    onPressed: onPressed,
+    style: ElevatedButton.styleFrom(
+      backgroundColor: backgroundColor,
+      foregroundColor: foregroundColor,
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 8,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: TextStyle(
+          fontWeight: isPrimary
+              ? FontWeight.w600
+              : FontWeight.w500,
+        ),
+      ),
+    ),
   );
 }

@@ -747,7 +747,7 @@ class _HydrationCompanion extends GetView<DashboardController> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colorScheme.onPrimary.withOpacityX(0.9),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
@@ -919,7 +919,7 @@ Widget _trendingCard(BuildContext context, SupplierModel item) {
                       Text('₹${item.price.round()}', style: TextStyle(color: context.colorScheme.primary, fontWeight: FontWeight.w900)),
                       Row(
                         children: [
-                          const Icon(Icons.star_rounded, size: 14, color: Colors.amber),
+                          Icon(Icons.star_rounded, size: 14, color: context.customColors.warning),
                           const SizedBox(width: 4),
                           Text(item.rating.toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                         ],

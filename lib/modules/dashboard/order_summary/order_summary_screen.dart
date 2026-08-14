@@ -132,7 +132,7 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
                 ),
               ),
             ] else ...[
-              const Text('No address selected', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w500)),
+              Text('No address selected', style: TextStyle(color: context.colorScheme.error, fontWeight: FontWeight.w500)),
               const SizedBox(height: 12),
             ],
             const SizedBox(height: 12),
@@ -164,8 +164,8 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.blue.withOpacityX(0.1), shape: BoxShape.circle),
-            child: const Icon(Icons.timer_outlined, color: Colors.blue, size: 20),
+            decoration: BoxDecoration(color: context.customColors.info.withOpacityX(0.1), shape: BoxShape.circle),
+            child: Icon(Icons.timer_outlined, color: context.customColors.info, size: 20),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -179,8 +179,8 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: Colors.blue.withOpacityX(0.1), borderRadius: BorderRadius.circular(20)),
-            child: const Text('EXPRESS', style: TextStyle(color: Colors.blue, fontSize: 10, fontWeight: FontWeight.bold)),
+            decoration: BoxDecoration(color: context.customColors.info.withOpacityX(0.1), borderRadius: BorderRadius.circular(20)),
+            child: Text('EXPRESS', style: TextStyle(color: context.customColors.info, fontSize: 10, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -273,8 +273,12 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
                 onTap: () => controller.removeItem(item),
                 child: Container(
                   padding: const EdgeInsets.all(4),
-                  decoration:  BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black26)]),
-                  child: const Icon(Icons.close, size: 14, color: Colors.red),
+                  decoration:  BoxDecoration(
+                    color: context.colorScheme.surface, 
+                    shape: BoxShape.circle, 
+                    boxShadow: [BoxShadow(blurRadius: 4, color: context.colorScheme.shadow.withOpacityX(0.2))],
+                  ),
+                  child: Icon(Icons.close, size: 14, color: context.colorScheme.error),
                 ),
               ),
             ),

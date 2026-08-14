@@ -176,20 +176,25 @@ extension LocaleExtension on Locale? {
 extension ColorExtension on Color {
   Color withOpacityX(double opacity) {
     assert(opacity >= 0.0 && opacity <= 1.0);
-    // Modern Flutter uses withValues, but for compatibility we use withAlpha
-    // as withOpacity is deprecated in newer versions.
     return withAlpha((255.0 * opacity).round());
   }
 
   Color withValuesX({double? alpha, double? red, double? green, double? blue}) {
-    // This is a proxy for the new withValues API to ensure future-proofing
-    // while maintaining compatibility with older SDKs if needed.
     return Color.fromARGB(
       (alpha != null ? (alpha * 255).round() : this.alpha),
       (red != null ? (red * 255).round() : this.red),
       (green != null ? (green * 255).round() : this.green),
       (blue != null ? (blue * 255).round() : this.blue),
     );
+  }
+  
+  /// Inverts the color if it's too dark/light for readability in current mode
+  Color adaptive(BuildContext context) {
+    if (Theme.of(context).brightness == Brightness.dark) {
+      if (this == Colors.black) return Colors.white;
+      if (this == Colors.white) return Colors.black;
+    }
+    return this;
   }
 }
 
