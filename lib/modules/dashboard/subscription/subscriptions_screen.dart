@@ -1,13 +1,18 @@
 /// @Created by Adarsh Tiwari on 6/27/2026
+/// Refactored for full responsiveness and adaptive scaling.
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/theme/theme_extensions.dart';
+import '../../../core/utils/extensions.dart';
 import 'data/model/subscription_plan_model.dart';
 import 'subscription_controller.dart';
+
+const Color _blue = Color(0xff1565C0);
 
 class WaterSubscriptionScreen extends StatelessWidget {
   const WaterSubscriptionScreen({super.key});
 
-  static const Color _blue = Color(0xff1565C0);
 
   @override
   Widget build(BuildContext context) {
@@ -17,88 +22,101 @@ class WaterSubscriptionScreen extends StatelessWidget {
     final ctrl = SubscriptionController.to;
 
     return Scaffold(
-      backgroundColor: const Color(0xffF7F9FC),
+      backgroundColor: context.colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colorScheme.surfaceContainerLowest,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
-          "WaterKart",
-          style: TextStyle(color: _blue, fontWeight: FontWeight.bold),
+        title: Text(
+          "WaterKart Plans",
+          style: context.textStyle.titleMedium?.copyWith(color: context.colorScheme.primary, fontWeight: FontWeight.bold),
         ),
-        leading: const BackButton(color: Colors.black),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: context.colorScheme.onSurface, size: 20),
+          onPressed: () => Get.back(),
+        ),
       ),
-      body: Obx(() {
-        if (ctrl.isLoadingPlans.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildBanner(),
-              const SizedBox(height: 16),
-              _buildProductCard(),
-              const SizedBox(height: 20),
-              _buildDeliveryPreferences(ctrl),
-              const SizedBox(height: 24),
-              const Text(
-                "Choose a Plan",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-
-              // ── Dynamic plan cards from Supabase ──────────────────
-              ...ctrl.plans.asMap().entries.map((entry) {
-                final plan = entry.value;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Obx(
-                        () => _PlanCard(
-                      plan: plan,
-                      isSelected: ctrl.selectedPlan.value?.id == plan.id,
-                      onTap: () => ctrl.selectPlan(plan),
-                    ),
-                  ),
-                );
-              }),
-
-              const SizedBox(height: 8),
-              _buildBillingSummary(ctrl),
-              const SizedBox(height: 24),
-              _buildSubscribeButton(ctrl),
-              const SizedBox(height: 12),
-              const Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: Obx(() {
+          if (ctrl.isLoadingPlans.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
+        
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.lock_outline, size: 14, color: Colors.grey),
-                    SizedBox(width: 4),
+                    _buildBanner(context),
+                    const SizedBox(height: 20),
+                    _buildProductCard(context),
+                    const SizedBox(height: 24),
+                    _buildDeliveryPreferences(context, ctrl),
+                    const SizedBox(height: 32),
                     Text(
-                      "Cancel or modify subscription anytime.",
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      "Choose Your Plan",
+                      style: context.textStyle.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                     ),
+                    const SizedBox(height: 16),
+        
+                    // ── Dynamic plan cards ──────────────────
+                    ...ctrl.plans.asMap().entries.map((entry) {
+                      final plan = entry.value;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Obx(
+                          () => _PlanCard(
+                            plan: plan,
+                            isSelected: ctrl.selectedPlan.value?.id == plan.id,
+                            onTap: () => ctrl.selectPlan(plan),
+                          ),
+                        ),
+                      );
+                    }),
+        
+                    const SizedBox(height: 16),
+                    _buildBillingSummary(context, ctrl),
+                    const SizedBox(height: 32),
+                    _buildSubscribeButton(context, ctrl),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.shield_outlined, size: 14, color: context.colorScheme.outline),
+                          const SizedBox(width: 6),
+                          Text(
+                            "Cancel or modify anytime.",
+                            style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.outline),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-            ],
-          ),
-        );
-      }),
+            ),
+          );
+        }),
+      ),
     );
   }
 
-  // ── Banner ─────────────────────────────────────────────────────────────
-  Widget _buildBanner() {
+  Widget _buildBanner(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [Color(0xffE3F2FD), Colors.white],
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(
+          colors: [
+            context.colorScheme.primary.withOpacityX(0.1),
+            context.colorScheme.surfaceContainerLowest,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -108,79 +126,74 @@ class WaterSubscriptionScreen extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
-                  "Water Subscription\nPlans",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xff0D47A1),
-                    height: 1.2,
+                  "Subscription\nPlans",
+                  style: context.textStyle.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: context.colorScheme.primary,
+                    height: 1.1,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text(
-                  "Never run out of drinking water.\nGet scheduled deliveries at\ndiscounted prices.",
-                  style: TextStyle(color: Colors.black54, fontSize: 13),
+                  "Never run out of water. Get scheduled deliveries at discounted prices.",
+                  style: context.textStyle.bodySmall?.copyWith(color: context.colorScheme.outline, height: 1.4),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          const Icon(Icons.water_drop, size: 80, color: _blue),
+          const SizedBox(width: 12),
+          Icon(Icons.water_drop_rounded, size: context.isTabletDevice ? 100 : 70, color: context.colorScheme.primary),
         ],
       ),
     );
   }
 
-  // ── Product Card ───────────────────────────────────────────────────────
-  Widget _buildProductCard() {
+  Widget _buildProductCard(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          )
-        ],
+        color: context.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: context.colorScheme.shadow.withOpacityX(0.04), blurRadius: 10, offset: const Offset(0, 4))],
       ),
-      child: Row(
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 12,
+        alignment: WrapAlignment.start,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          const CircleAvatar(
-            radius: 22,
-            backgroundColor: Color(0xffE3F2FD),
-            child: Icon(Icons.opacity, color: _blue),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "20L Drinking Water Can",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: context.colorScheme.primary.withOpacityX(0.1), shape: BoxShape.circle),
+                child: Icon(Icons.opacity, color: context.colorScheme.primary, size: 24),
+              ),
+              const SizedBox(width: 16),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "20L Drinking Water Can",
+                      style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 2),
+                    Text("Regular Price: ₹80/Can", style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.outline)),
+                  ],
                 ),
-                SizedBox(height: 2),
-                Text("₹80/Can",
-                    style: TextStyle(fontSize: 13, color: Colors.grey)),
-              ],
-            ),
+              ),
+            ],
           ),
           Container(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xffE8F0FE),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Text(
-              "Subscribe and save",
-              style: TextStyle(
-                  color: _blue, fontSize: 11, fontWeight: FontWeight.w600),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: context.colorScheme.primary.withOpacityX(0.1), borderRadius: BorderRadius.circular(20)),
+            child: Text(
+              "Save up to 25%",
+              style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.primary, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -189,221 +202,171 @@ class WaterSubscriptionScreen extends StatelessWidget {
   }
 
   // ── Delivery Preferences ───────────────────────────────────────────────
-  Widget _buildDeliveryPreferences(SubscriptionController ctrl) {
+  Widget _buildDeliveryPreferences(BuildContext context, SubscriptionController ctrl) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           "Delivery Preferences",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: context.textStyle.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Frequency
-            Expanded(
-              flex: 11,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("Frequency",
-                      style:
-                      TextStyle(color: Colors.grey, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  Obx(
-                        () => Wrap(
-                      spacing: 4,
-                      runSpacing: 6,
-                      children: ["Daily", "Alternate Days", "Weekly"]
-                          .map((freq) {
-                        final isSelected =
-                            ctrl.selectedFrequency.value == freq;
-                        return GestureDetector(
-                          onTap: () => ctrl.selectFrequency(freq),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 8),
-                            decoration: BoxDecoration(
-                              color:
-                              isSelected ? _blue : Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isSelected
-                                    ? Colors.transparent
-                                    : Colors.grey.shade300,
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 400;
+            return Wrap(
+              spacing: 20,
+              runSpacing: 20,
+              children: [
+                // Frequency
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: isNarrow ? constraints.maxWidth : 250),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("Frequency", style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.outline, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Obx(() => Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: ["Daily", "Alternate", "Weekly"].map((freq) {
+                          final isSelected = ctrl.selectedFrequency.value == freq;
+                          return GestureDetector(
+                            onTap: () => ctrl.selectFrequency(freq),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: isSelected ? context.colorScheme.primary : context.colorScheme.surfaceContainerLowest,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: isSelected ? Colors.transparent : context.colorScheme.outlineVariant.withOpacityX(0.5)),
+                              ),
+                              child: Text(
+                                freq,
+                                style: TextStyle(
+                                  color: isSelected ? context.colorScheme.onPrimary : context.colorScheme.onSurface,
+                                  fontSize: 12,
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                ),
                               ),
                             ),
-                            child: Text(
-                              freq,
-                              style: TextStyle(
-                                color: isSelected
-                                    ? Colors.white
-                                    : Colors.black45,
-                                fontSize: 11,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                          );
+                        }).toList(),
+                      )),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Quantity
-            Expanded(
-              flex: 9,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text("Quantity per delivery",
-                      style:
-                      TextStyle(color: Colors.grey, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  Obx(
-                        () => Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        GestureDetector(
-                          onTap: ctrl.decrement,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade200,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Icon(Icons.remove, size: 16),
+                ),
+                // Quantity
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: isNarrow ? constraints.maxWidth : 200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("Quantity per delivery", style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.outline, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Obx(() => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _qtyActionBtn(Icons.remove, ctrl.decrement, color: context.colorScheme.surfaceContainerHigh, iconColor: context.colorScheme.onSurface),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('${ctrl.quantity.value}', style: context.textStyle.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8),
-                          child: Text(
-                            '${ctrl.quantity.value}',
-                            style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: ctrl.increment,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: _blue,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Icon(Icons.add,
-                                size: 16, color: Colors.white),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Text("Cans",
-                            style: TextStyle(
-                                fontSize: 12, color: Colors.black54)),
-                      ],
-                    ),
+                          _qtyActionBtn(Icons.add, ctrl.increment, color: context.colorScheme.primary, iconColor: context.colorScheme.onPrimary),
+                          const SizedBox(width: 12),
+                          Text("Cans", style: context.textStyle.bodyMedium?.copyWith(fontWeight: FontWeight.bold, color: context.colorScheme.outline)),
+                        ],
+                      )),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    "₹80/Can (Regular)",
-                    style: TextStyle(
-                        color: _blue,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
-            ),
-          ],
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
   }
 
+  Widget _qtyActionBtn(IconData icon, VoidCallback onTap, {required Color color, required Color iconColor}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+        child: Icon(icon, size: 18, color: iconColor),
+      ),
+    );
+  }
+
   // ── Billing Summary ────────────────────────────────────────────────────
-  Widget _buildBillingSummary(SubscriptionController ctrl) {
+  Widget _buildBillingSummary(BuildContext context, SubscriptionController ctrl) {
     return Obx(() {
       final plan = ctrl.selectedPlan.value;
       if (plan == null) return const SizedBox.shrink();
 
       return Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.grey.shade100),
+          color: context.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: context.colorScheme.outlineVariant.withOpacityX(0.5)),
+          boxShadow: [BoxShadow(color: context.colorScheme.shadow.withOpacityX(0.02), blurRadius: 10)],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "Billing Summary (${plan.title})",
-              style: const TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 15),
-            ),
+            Text("Billing Summary", style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            _summaryRow("Plan Duration", "${plan.durationMonths} Months", context: context),
             const SizedBox(height: 12),
-            _summaryRow(
-              "Regular Price (${ctrl.quantity.value} Cans/${ctrl.selectedFrequency.value})",
-              "₹${ctrl.regularTotal.round()}",
-            ),
-            const SizedBox(height: 8),
-            _summaryRow(
-              "Plan Discount (${plan.discountPercent}%)",
-              "-₹${ctrl.planDiscount.round()}",
-              valueColor: Colors.green,
-            ),
-            const SizedBox(height: 8),
-            _summaryRow(
-              "Delivery Charges",
-              plan.discountPercent >= 12 ? "Free" : "₹50",
-              valueColor: plan.discountPercent >= 12 ? Colors.green : null,
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Divider(height: 1, thickness: 1, color: Colors.black12),
-            ),
+            _summaryRow("Regular Price", "₹${ctrl.regularTotal.round()}", context: context),
+            const SizedBox(height: 12),
+            _summaryRow("Plan Discount (${plan.discountPercent}%)", "-₹${ctrl.planDiscount.round()}", valueColor: context.customColors.success, context: context),
+            const SizedBox(height: 12),
+            _summaryRow("Delivery", plan.discountPercent >= 12 ? "Free" : "₹50", valueColor: plan.discountPercent >= 12 ? context.customColors.success : null, context: context),
+            const Divider(height: 32),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Total",
-                    style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                const Expanded(
+                  child: Text(
+                    "Total Amount",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                const SizedBox(width: 16),
                 Text(
                   "₹${ctrl.grandTotal.round()}",
-                  style: const TextStyle(
-                    color: _blue,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 22,
+                  style: TextStyle(
+                    color: context.colorScheme.primary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 24,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xffE8F5E9),
-                borderRadius: BorderRadius.circular(10),
+                color: context.customColors.success.withOpacityX(0.1),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.local_offer_outlined,
-                      color: Colors.green, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    "You Save ₹${ctrl.annualSavings.round()} Per Year",
-                    style: const TextStyle(
-                        color: Colors.green,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13),
+                  Icon(Icons.auto_awesome_rounded, color: context.customColors.success, size: 18),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      "You Save ₹${ctrl.annualSavings.round()} Per Year",
+                      style: TextStyle(
+                        color: context.customColors.success,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -414,66 +377,52 @@ class WaterSubscriptionScreen extends StatelessWidget {
     });
   }
 
-  Widget _summaryRow(String label, String value, {Color? valueColor}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(label,
-              style: const TextStyle(color: Colors.black54, fontSize: 13)),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            color: valueColor ?? Colors.black87,
-            fontSize: 13,
+  Widget _summaryRow(String label, String value, {Color? valueColor, required BuildContext context}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: context.colorScheme.outline, fontSize: 13, fontWeight: FontWeight.w500),
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Text(
+            value,
+            style: TextStyle(fontWeight: FontWeight.bold, color: valueColor ?? context.colorScheme.onSurface, fontSize: 14),
+          ),
+        ],
+      ),
     );
   }
 
   // ── Subscribe Button ───────────────────────────────────────────────────
-  Widget _buildSubscribeButton(SubscriptionController ctrl) {
+  Widget _buildSubscribeButton(BuildContext context, SubscriptionController ctrl) {
     return Obx(() => SizedBox(
       width: double.infinity,
-      height: 54,
+      height: 60,
       child: ElevatedButton(
-        onPressed: ctrl.isSubmitting.value
-            ? null
-            : () => ctrl.subscribe(),
+        onPressed: ctrl.isSubmitting.value ? null : () => ctrl.subscribe(),
         style: ElevatedButton.styleFrom(
-          backgroundColor: _blue,
-          disabledBackgroundColor: _blue.withOpacity(0.6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
+          backgroundColor: context.colorScheme.primary,
+          foregroundColor: context.colorScheme.onPrimary,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          elevation: 4,
+          shadowColor: context.colorScheme.primary.withOpacityX(0.4),
         ),
         child: ctrl.isSubmitting.value
-            ? const SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            color: Colors.white,
-            strokeWidth: 2.5,
-          ),
-        )
+            ? CircularProgressIndicator(color: context.colorScheme.onPrimary)
             : const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Subscribe Now",
-              style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold),
-            ),
-            SizedBox(width: 8),
-            Icon(Icons.arrow_forward,
-                color: Colors.white, size: 18),
-          ],
-        ),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("Confirm & Subscribe", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  SizedBox(width: 12),
+                  Icon(Icons.arrow_forward_rounded, size: 20),
+                ],
+              ),
       ),
     ));
   }
@@ -485,24 +434,7 @@ class _PlanCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _PlanCard({
-    required this.plan,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  IconData get _icon => switch (plan.durationMonths) {
-    1 => Icons.calendar_today_outlined,
-    3 => Icons.star_outline,
-    6 => Icons.emoji_events_outlined,
-    _ => Icons.diamond_outlined,
-  };
-
-  Color get _iconBg => switch (plan.durationMonths) {
-    6 => const Color(0xffE8F5E9),
-    12 => const Color(0xffF3E5F5),
-    _ => const Color(0xffEBF3FF),
-  };
+  const _PlanCard({required this.plan, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -513,165 +445,88 @@ class _PlanCard extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isSelected
-                    ? const Color(0xff1565C0)
-                    : Colors.grey.shade200,
-                width: isSelected ? 2 : 1,
-              ),
+              color: context.colorScheme.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: isSelected ? context.colorScheme.primary : context.colorScheme.outlineVariant.withOpacityX(0.5), width: isSelected ? 2 : 1),
+              boxShadow: [BoxShadow(color: context.colorScheme.shadow.withOpacityX(isSelected ? .06 : .02), blurRadius: 10)],
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: _iconBg,
-                  child: Icon(_icon,
-                      color: const Color(0xff1565C0), size: 18),
-                ),
-                const SizedBox(width: 8),
                 Expanded(
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title + price
-                      Expanded(
-                        flex: 11,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    plan.title,
-                                    style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xffE8F5E9),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    plan.saveLabel,
-                                    style: const TextStyle(
-                                        color: Colors.green,
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Text(plan.subtitle,
-                                style: const TextStyle(
-                                    fontSize: 11, color: Colors.grey)),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Text(
-                                  plan.formattedPrice,
-                                  style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  plan.formattedOriginalPrice,
-                                  style: const TextStyle(
-                                    decoration:
-                                    TextDecoration.lineThrough,
-                                    color: Colors.grey,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(plan.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                          _badge(plan.saveLabel, context.customColors.success.withOpacityX(0.1), context.customColors.success),
+                        ],
                       ),
-                      const SizedBox(width: 4),
-                      // Features
-                      Expanded(
-                        flex: 10,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: plan.features.map((feat) {
-                            return Padding(
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 1),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                      Icons.check_circle_outline,
-                                      color: Colors.grey,
-                                      size: 11),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      feat,
-                                      style: const TextStyle(
-                                          fontSize: 10,
-                                          color: Colors.black38),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                      const SizedBox(height: 4),
+                      Text(plan.subtitle, style: TextStyle(fontSize: 12, color: context.colorScheme.outline, fontWeight: FontWeight.w500)),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        children: [
+                          Text(plan.formattedPrice, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: context.colorScheme.primary)),
+                          Text(plan.formattedOriginalPrice, style: TextStyle(decoration: TextDecoration.lineThrough, color: context.colorScheme.outline, fontSize: 13)),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  color: isSelected
-                      ? const Color(0xff1565C0)
-                      : Colors.grey,
-                  size: 18,
-                ),
+                const SizedBox(width: 12),
+                _PlanStatusIndicator(isSelected: isSelected, context: context),
               ],
             ),
           ),
-
-          // Popular badge
           if (plan.isPopular)
             Positioned(
-              top: -9,
-              left: 14,
+              top: -10,
+              right: 20,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xff0D47A1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Text(
-                  "MOST POPULAR",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 8,
-                      fontWeight: FontWeight.bold),
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(color: context.colorScheme.primary, borderRadius: BorderRadius.circular(10)),
+                child: Text("BEST VALUE", style: TextStyle(color: context.colorScheme.onPrimary, fontSize: 10, fontWeight: FontWeight.w900)),
               ),
             ),
         ],
       ),
+    );
+  }
+
+  Widget _badge(String text, Color bg, Color textColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+      child: Text(text, style: TextStyle(color: textColor, fontSize: 10, fontWeight: FontWeight.bold)),
+    );
+  }
+}
+
+class _PlanStatusIndicator extends StatelessWidget {
+  final bool isSelected;
+  final BuildContext context;
+  const _PlanStatusIndicator({required this.isSelected, required this.context});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: isSelected ? this.context.colorScheme.primary : this.context.colorScheme.outlineVariant, width: 2),
+        color: isSelected ? this.context.colorScheme.primary : Colors.transparent,
+      ),
+      child: isSelected ? Icon(Icons.check, color: this.context.colorScheme.onPrimary, size: 14) : null,
     );
   }
 }

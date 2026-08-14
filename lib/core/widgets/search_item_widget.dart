@@ -26,30 +26,37 @@ class SearchItemWidget<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    list.value = List.from(data);
+    // Initial data set without triggering side-effects during build if possible
+    // Using a microtask to avoid "setState during build" if list was already observed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (searchController.text.isEmpty) {
+        list.assignAll(data);
+      }
+    });
+
     return Column(
       children: [
         if (filterOn != null && data.length > 1)
           SearchTextField(
             controller: searchController,
             onChanged: (value) {
-              if (value == null) {
-                list.value = data;
+              if (value == null || value.isEmpty) {
+                list.assignAll(data);
               } else {
-                list.value = data
+                list.assignAll(data
                     .where(
                       (element) => filterOn!
                           .call(element)
                           .toLowerCase()
                           .contains(value.toLowerCase()),
                     )
-                    .toList();
+                    .toList());
               }
             },
             padding: padding,
           ),
         Spacing.h4,
-        Expanded(child: Obx(() => child(list.value))),
+        Expanded(child: Obx(() => child(list.toList()))),
       ],
     );
   }

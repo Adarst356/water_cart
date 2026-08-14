@@ -6,7 +6,7 @@ import '../../core/utils/spacing.dart';
 import '../../route/app_routes.dart';
 
 /// @Created for Water Kart App
-/// Beautiful Onboarding Screen with water theme
+/// Beautiful Onboarding Screen with water theme - Responsive & Adaptive
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -116,7 +116,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: context.colorScheme.surface,
       body: Stack(
         children: [
           // Animated wave background
@@ -127,10 +127,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 painter: _WavePainter(
                   progress: _waveAnimation.value,
                   color: _pages[_currentPage].accentColor,
+                  onSurfaceColor: context.colorScheme.onPrimary,
                 ),
                 size: Size(
-                  MediaQuery.of(context).size.width,
-                  MediaQuery.of(context).size.height,
+                  context.screenWidth,
+                  context.screenHeight,
                 ),
               );
             },
@@ -138,170 +139,186 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
           // Main content
           SafeArea(
-            child: Column(
-              children: [
-                // Top bar: logo + skip
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Logo
-                      Row(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Column(
+                  children: [
+                    // Top bar: logo + skip
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Image.asset(
-                            'assets/images/water_kart_logo.png',
-                            height: 36,
-                            errorBuilder: (_, __, ___) => Row(
+                          // Logo
+                          Expanded(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.water_drop,
-                                  color: _currentPage == 0
-                                      ? Colors.white
-                                      : _pages[_currentPage].accentColor,
+                                  color: context.colorScheme.onPrimary,
                                   size: 28,
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
-                                  "WaterKart",
-                                  style: context.textStyle.titleMedium?.copyWith(
-                                    color: _currentPage == 0
-                                        ? Colors.white
-                                        : Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.5,
+                                Flexible(
+                                  child: Text(
+                                    "WaterKart",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.textStyle.titleMedium?.copyWith(
+                                      color: context.colorScheme.onPrimary,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.5,
+                                    ),
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          // Skip button
+                          if (_currentPage < _pages.length - 1)
+                            GestureDetector(
+                              onTap: () => Get.offAllNamed(AppRoutes.login),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: context.colorScheme.onPrimary.withOpacityX(0.2),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: context.colorScheme.onPrimary.withOpacityX(0.4),
+                                  ),
+                                ),
+                                child: Text(
+                                  "Skip",
+                                  style: context.textStyle.labelLarge?.copyWith(
+                                    color: context.colorScheme.onPrimary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    // Page view
+                    Expanded(
+                      child: PageView.builder(
+                        controller: _pageController,
+                        onPageChanged: _onPageChanged,
+                        itemCount: _pages.length,
+                        itemBuilder: (context, index) {
+                          return SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: _OnboardingPage(
+                                data: _pages[index],
+                                floatAnimation: _floatAnimation,
+                                fadeAnimation: _fadeAnimation,
+                                isActive: index == _currentPage,
+                                isTabletDevice: context.isTabletDevice,
+                                isLandscapeMode: context.isLandscapeMode,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    // Bottom section
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Dot indicators
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(
+                              _pages.length,
+                                  (i) => AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                width: i == _currentPage ? 28 : 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: i == _currentPage
+                                      ? context.colorScheme.onPrimary
+                                      : context.colorScheme.onPrimary.withOpacityX(0.4),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+
+                          // Next / Get Started button
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 400),
+                            child: GestureDetector(
+                              onTap: _nextPage,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                width: double.infinity,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: context.colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                      _pages[_currentPage].accentColor.withOpacityX(0.3),
+                                      blurRadius: 20,
+                                      offset: const Offset(0, 8),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            _currentPage == _pages.length - 1
+                                                ? "Get Started"
+                                                : "Continue",
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: context.textStyle.titleMedium?.copyWith(
+                                              color: _pages[_currentPage].accentColor,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Icon(
+                                          _currentPage == _pages.length - 1
+                                              ? Icons.rocket_launch_rounded
+                                              : Icons.arrow_forward_rounded,
+                                          color: _pages[_currentPage].accentColor,
+                                          size: 20,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
-
-                      // Skip button
-                      if (_currentPage < _pages.length - 1)
-                        GestureDetector(
-                          onTap: () => Get.offAllNamed(AppRoutes.login),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.4),
-                              ),
-                            ),
-                            child: Text(
-                              "Skip",
-                              style: context.textStyle.labelLarge?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-
-                // Page view
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    onPageChanged: _onPageChanged,
-                    itemCount: _pages.length,
-                    itemBuilder: (context, index) {
-                      return _OnboardingPage(
-                        data: _pages[index],
-                        floatAnimation: _floatAnimation,
-                        fadeAnimation: _fadeAnimation,
-                        isActive: index == _currentPage,
-                      );
-                    },
-                  ),
-                ),
-
-                // Bottom section
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-                  child: Column(
-                    children: [
-                      // Dot indicators
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          _pages.length,
-                              (i) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: i == _currentPage ? 28 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: i == _currentPage
-                                  ? Colors.white
-                                  : Colors.white.withOpacity(0.4),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-
-                      // Next / Get Started button
-                      SafeArea(
-                        top: false,
-                        child: GestureDetector(
-                          onTap: _nextPage,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            width: double.infinity,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                  _pages[_currentPage].accentColor.withOpacity(0.3),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    _currentPage == _pages.length - 1
-                                        ? "Get Started"
-                                        : "Continue",
-                                    style: context.textStyle.titleMedium?.copyWith(
-                                      color: _pages[_currentPage].accentColor,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Icon(
-                                    _currentPage == _pages.length - 1
-                                        ? Icons.rocket_launch_rounded
-                                        : Icons.arrow_forward_rounded,
-                                    color: _pages[_currentPage].accentColor,
-                                    size: 20,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -315,16 +332,22 @@ class _OnboardingPage extends StatelessWidget {
   final Animation<double> floatAnimation;
   final Animation<double> fadeAnimation;
   final bool isActive;
+  final bool isTabletDevice;
+  final bool isLandscapeMode;
 
   const _OnboardingPage({
     required this.data,
     required this.floatAnimation,
     required this.fadeAnimation,
     required this.isActive,
+    required this.isTabletDevice,
+    required this.isLandscapeMode,
   });
 
   @override
   Widget build(BuildContext context) {
+    final double iconSize = (isTabletDevice || isLandscapeMode) ? 140 : 180;
+    
     return FadeTransition(
       opacity: fadeAnimation,
       child: Padding(
@@ -342,18 +365,18 @@ class _OnboardingPage extends StatelessWidget {
                 );
               },
               child: Container(
-                width: 180,
-                height: 180,
+                width: iconSize,
+                height: iconSize,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: context.colorScheme.onPrimary.withOpacityX(0.25),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.5),
+                    color: context.colorScheme.onPrimary.withOpacityX(0.5),
                     width: 2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: context.colorScheme.shadow.withOpacityX(0.1),
                       blurRadius: 30,
                       offset: const Offset(0, 15),
                     ),
@@ -364,22 +387,22 @@ class _OnboardingPage extends StatelessWidget {
                   children: [
                     Icon(
                       data.icon,
-                      size: 72,
-                      color: Colors.white,
+                      size: iconSize * 0.4,
+                      color: context.colorScheme.onPrimary,
                     ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.3),
+                        color: context.colorScheme.onPrimary.withOpacityX(0.3),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         data.tagline,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
+                        style: TextStyle(
+                          color: context.colorScheme.onPrimary,
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
                         ),
@@ -397,7 +420,7 @@ class _OnboardingPage extends StatelessWidget {
               data.title,
               textAlign: TextAlign.center,
               style: context.textStyle.headlineMedium?.copyWith(
-                color: Colors.white,
+                color: context.colorScheme.onPrimary,
                 fontWeight: FontWeight.w800,
                 height: 1.15,
                 letterSpacing: -0.5,
@@ -411,7 +434,7 @@ class _OnboardingPage extends StatelessWidget {
               data.subtitle,
               textAlign: TextAlign.center,
               style: context.textStyle.bodyLarge?.copyWith(
-                color: Colors.white.withOpacity(0.85),
+                color: context.colorScheme.onPrimary.withOpacityX(0.85),
                 height: 1.6,
                 fontSize: 15,
               ),
@@ -427,8 +450,13 @@ class _OnboardingPage extends StatelessWidget {
 class _WavePainter extends CustomPainter {
   final double progress;
   final Color color;
+  final Color onSurfaceColor;
 
-  _WavePainter({required this.progress, required this.color});
+  _WavePainter({
+    required this.progress,
+    required this.color,
+    required this.onSurfaceColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -450,7 +478,7 @@ class _WavePainter extends CustomPainter {
 
     // Wave 1 - large, subtle
     final wave1Paint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = onSurfaceColor.withOpacityX(0.08)
       ..style = PaintingStyle.fill;
 
     final wave1Path = Path();
@@ -468,7 +496,7 @@ class _WavePainter extends CustomPainter {
 
     // Wave 2 - smaller, offset
     final wave2Paint = Paint()
-      ..color = Colors.white.withOpacity(0.06)
+      ..color = onSurfaceColor.withOpacityX(0.06)
       ..style = PaintingStyle.fill;
 
     final wave2Path = Path();
@@ -484,9 +512,9 @@ class _WavePainter extends CustomPainter {
     wave2Path.close();
     canvas.drawPath(wave2Path, wave2Paint);
 
-    // Bubble accents top right
+    // Bubble accents
     final bubblePaint = Paint()
-      ..color = Colors.white.withOpacity(0.07)
+      ..color = onSurfaceColor.withOpacityX(0.07)
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(

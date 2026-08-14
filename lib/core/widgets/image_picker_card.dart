@@ -21,10 +21,10 @@ class ImagePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
+      color: context.colorScheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         side: BorderSide(
-          color: context.colorScheme.primary.withOpacity(.26),
+          color: context.colorScheme.primary.withOpacityX(.26),
           width: 1,
         ),
         borderRadius: BorderRadius.circular(4),
@@ -43,7 +43,7 @@ class ImagePickerCard extends StatelessWidget {
                     onPressed: () {
                       onImageSelected.call(null);
                     },
-                    icon: const Icon(Icons.delete_forever, color: Colors.red),
+                    icon: Icon(Icons.delete_forever, color: context.colorScheme.error),
                   ),
                 ],
               ),
@@ -67,7 +67,7 @@ class ImagePickerCard extends StatelessWidget {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            color: context.colorScheme.tertiary.withOpacity(.2),
+                            color: context.colorScheme.tertiary.withOpacityX(.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           padding: const EdgeInsets.all(12),
@@ -89,9 +89,7 @@ class ImagePickerCard extends StatelessWidget {
                       Container(
                         height: 50,
                         width: 2,
-                        color: context.colorScheme.outlineVariant.withOpacity(
-                          .2,
-                        ),
+                        color: context.colorScheme.outlineVariant.withOpacityX(.2),
                         margin: const EdgeInsets.symmetric(horizontal: 8),
                       ),
                       InkWell(
@@ -105,7 +103,7 @@ class ImagePickerCard extends StatelessWidget {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            color: context.colorScheme.tertiary.withOpacity(.2),
+                            color: context.colorScheme.tertiary.withOpacityX(.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           padding: const EdgeInsets.all(12),

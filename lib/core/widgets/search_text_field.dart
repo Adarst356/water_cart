@@ -50,9 +50,11 @@ class SearchTextField extends StatelessWidget {
       onSubmitted: onSubmitted,
       inputAction: TextInputAction.search,
       suffix: Obx(
-        () => isEmpty.value
-            ? SizedBox()
-            : IconButton(
+        () => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!isEmpty.value)
+              IconButton(
                 onPressed: () {
                   controller.text = '';
                   isEmpty.value = controller.text.isEmpty;
@@ -64,6 +66,14 @@ class SearchTextField extends StatelessWidget {
                   color: context.colorScheme.outlineVariant,
                 ),
               ),
+            IconButton(
+              onPressed: () {
+                Get.snackbar("Voice Search", "Listening for water suppliers...", snackPosition: SnackPosition.BOTTOM);
+              },
+              icon: Icon(Icons.mic_none_rounded, color: context.colorScheme.primary),
+            ),
+          ],
+        ),
       ),
       prefix: Icon(Icons.search, color: context.colorScheme.outlineVariant),
     );

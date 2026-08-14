@@ -1,4 +1,3 @@
-/// @Created by Adarsh Tiwari on 6/17/2026
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -16,8 +15,11 @@ class SignUpScreen extends GetView<SignUpController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: SafeArea(
+      backgroundColor: context.colorScheme.surface,
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           child: Column(
             children: [
               /// ========== HEADER SECTION ==========
@@ -28,27 +30,30 @@ class SignUpScreen extends GetView<SignUpController> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF0066CC),
-                      Color(0xFF0052A3),
+                      context.colorScheme.primary,
+                      context.colorScheme.primaryContainer,
                     ],
                   ),
-                  borderRadius: BorderRadius.only(
+                  borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(30),
                     bottomRight: Radius.circular(30),
                   ),
                 ),
                 child: SafeArea(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
                     child: Column(
                       children: [
-                        /// Logo/Icon
-                        Image.asset("assets/images/water_kart_logo.png"),
-                        Spacing.h8,
-
-
-
-                        /// Title
+                        Image.asset(
+                          "assets/images/water_kart_logo.png",
+                          height: 60,
+                          errorBuilder: (_, __, ___) => Icon(
+                            Icons.water_drop,
+                            size: 60,
+                            color: context.colorScheme.onPrimary,
+                          ),
+                        ),
+                        Spacing.h16,
                         Text(
                           'Create Your Account',
                           textAlign: TextAlign.center,
@@ -58,13 +63,11 @@ class SignUpScreen extends GetView<SignUpController> {
                           ),
                         ),
                         Spacing.h8,
-
-                        /// Subtitle
                         Text(
                           'Start ordering purified drinking water from trusted suppliers near you.',
                           textAlign: TextAlign.center,
                           style: context.textStyle.bodySmall?.copyWith(
-                            color: context.colorScheme.onSurface.withAlpha(220),
+                            color: context.colorScheme.onPrimary.withOpacityX(0.9),
                           ),
                         ),
                       ],
@@ -76,220 +79,189 @@ class SignUpScreen extends GetView<SignUpController> {
               Spacing.h32,
 
               /// ========== SIGNUP FORM SECTION ==========
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Form(
-                  key: controller.formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// ===== FULL NAME FIELD =====
-                      Text(
-                        'Full Name',
-                        style: context.textStyle.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: context.colorScheme.onSurface,
-                        ),
-                      ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 450),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Form(
+                      key: controller.formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildLabel(context, 'Full Name'),
+                          TextFieldWithLabel(
+                            controller: controller.fullNameController,
+                            label: "Full Name",
+                            hint: "Enter Full Name",
+                            prefix: Icon(
+                              Icons.person_outline,
+                              color: context.colorScheme.primary,
+                            ),
+                            validator: (value) {
+                              if (value?.isEmpty ?? true) {
+                                return "Enter full name";
+                              }
+                              if (value!.length < 3) {
+                                return "Name must be at least 3 characters";
+                              }
+                              return null;
+                            },
+                          ),
+                          Spacing.h20,
 
+                          _buildLabel(context, 'Mobile Number'),
+                          MobileTextFieldWithLabel(
+                            controller: controller.mobileNumberController,
+                            label: "Mobile Number",
+                            hint: "Enter Mobile Number",
+                            validator: (value) {
+                              if (value?.isEmpty ?? true) {
+                                return "Enter mobile number";
+                              }
+                              if (value!.length != 10) {
+                                return "Enter valid 10-digit mobile number";
+                              }
+                              return null;
+                            },
+                          ),
+                          Spacing.h20,
 
-                      TextFieldWithLabel(
-                        controller: controller.fullNameController,
-                        label: "Full Name",
-                        hint: "Enter Full Name",
-                        prefix: Icon(
-                          Icons.person_outline,
-                          color: Color(0xFF0066CC),
-                        ),
-                        validator: (value) {
-                          if (value?.isEmpty ?? true) {
-                            return "Enter full name";
-                          }
-                          if (value!.length < 3) {
-                            return "Name must be at least 3 characters";
-                          }
-                          return null;
-                        },
-                      ),
+                          _buildLabel(context, 'Email Address'),
+                          TextFieldWithLabel(
+                            controller: controller.emailController,
+                            label: "Email Address",
+                            hint: "Enter Email Address",
+                            textInputType: TextInputType.emailAddress,
+                            prefix: Icon(
+                              Icons.email_outlined,
+                              color: context.colorScheme.primary,
+                            ),
+                            validator: (value) {
+                              if (value?.isEmpty ?? true) {
+                                return "Enter email address";
+                              }
+                              if (!RegExp(
+                                      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                                  .hasMatch(value!)) {
+                                return "Enter valid email address";
+                              }
+                              return null;
+                            },
+                          ),
+                          Spacing.h20,
 
+                          _buildLabel(context, 'Password'),
+                          PasswordTextField(
+                            controller: controller.passwordController,
+                            label: "Password",
+                            hint: "Enter Password",
+                            validator: (value) {
+                              if (value?.isEmpty ?? true) {
+                                return "Enter password";
+                              }
+                              if (value!.length < 6) {
+                                return "Password must be at least 6 characters";
+                              }
+                              return null;
+                            },
+                          ),
+                          Spacing.h20,
 
+                          _buildLabel(context, 'Confirm Password'),
+                          PasswordTextField(
+                            controller: controller.confirmPasswordController,
+                            label: "Confirm Password",
+                            hint: "Re-enter Password",
+                            validator: (value) {
+                              if (value?.isEmpty ?? true) {
+                                return "Confirm your password";
+                              }
+                              if (value != controller.passwordController.text) {
+                                return "Passwords do not match";
+                              }
+                              return null;
+                            },
+                          ),
+                          Spacing.h32,
 
-                      /// ===== MOBILE NUMBER FIELD =====
-                      Text(
-                        'Mobile Number',
-                        style: context.textStyle.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: context.colorScheme.onSurface,
-                        ),
-                      ),
-
-
-                      MobileTextFieldWithLabel(
-                        controller: controller.mobileNumberController,
-                        label: "Mobile Number",
-                        hint: "Enter Mobile Number",
-                        validator: (value) {
-                          if (value?.isEmpty ?? true) {
-                            return "Enter mobile number";
-                          }
-                          if (value!.length != 10) {
-                            return "Enter valid 10-digit mobile number";
-                          }
-                          return null;
-                        },
-                      ),
-
-
-
-                      /// ===== EMAIL FIELD =====
-                      Text(
-                        'Email Address',
-                        style: context.textStyle.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: context.colorScheme.onSurface,
-                        ),
-                      ),
-
-
-                      TextFieldWithLabel(
-                        controller: controller.emailController,
-                        label: "Email Address",
-                        hint: "Enter Email Address",
-                        textInputType: TextInputType.emailAddress,
-                        prefix: Icon(
-                          Icons.email_outlined,
-                          color: Color(0xFF0066CC),
-                        ),
-                        validator: (value) {
-                          if (value?.isEmpty ?? true) {
-                            return "Enter email address";
-                          }
-                          if (!RegExp(
-                              r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-                              .hasMatch(value!)) {
-                            return "Enter valid email address";
-                          }
-                          return null;
-                        },
-                      ),
-
-
-
-
-
-
-                      /// ===== PASSWORD FIELD =====
-                      Text(
-                        'Password',
-                        style: context.textStyle.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: context.colorScheme.onSurface,
-                        ),
-                      ),
-
-
-                      PasswordTextField(
-                        controller: controller.passwordController,
-                        label: "Password",
-                        hint: "Enter Password",
-                        validator: (value) {
-                          if (value?.isEmpty ?? true) {
-                            return "Enter password";
-                          }
-                          if (value!.length < 6) {
-                            return "Password must be at least 6 characters";
-                          }
-                          return null;
-                        },
-                      ),
-
-
-
-                      /// ===== CONFIRM PASSWORD FIELD =====
-                      Text(
-                        'Confirm Password',
-                        style: context.textStyle.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: context.colorScheme.onSurface,
-                        ),
-                      ),
-
-
-                      PasswordTextField(
-                        controller: controller.confirmPasswordController,
-                        label: "Confirm Password",
-                        hint: "Re-enter Password",
-                        validator: (value) {
-                          if (value?.isEmpty ?? true) {
-                            return "Confirm your password";
-                          }
-                          if (value != controller.passwordController.text) {
-                            return "Passwords do not match";
-                          }
-                          return null;
-                        },
-                      ),
-
-Spacing.h8,
-
-                      /// ===== SIGN UP BUTTON =====
-                      Obx(
+                          /// ===== SIGN UP BUTTON =====
+                          Obx(
                             () => RoundedButton(
                               foregroundColor: context.colorScheme.onPrimary,
-                          width: double.infinity,
-                          text: "Create Account",
-                          isLoading: controller.isLoading.value,
-                          onPressed: controller.signUp,
-                        ),
-                      ),
-                      Spacing.h24,
-
-                      /// ===== LOGIN LINK =====
-                      Center(
-                        child: RichText(
-                          text: TextSpan(
-                            text: "Already have an account? ",
-                            style: context.textStyle.bodyMedium?.copyWith(
-                              color: context.colorScheme.outline,
+                              width: double.infinity,
+                              text: "Create Account",
+                              isLoading: controller.isLoading.value,
+                              onPressed: controller.signUp,
+                              radius: 16,
                             ),
-                            children: [
-                              TextSpan(
-                                text: 'Sign In',
+                          ),
+                          Spacing.h24,
+
+                          /// ===== LOGIN LINK =====
+                          Center(
+                            child: RichText(
+                              textAlign: TextAlign.center,
+                              text: TextSpan(
+                                text: "Already have an account? ",
                                 style: context.textStyle.bodyMedium?.copyWith(
-                                  color: context.colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
-
+                                  color: context.colorScheme.outline,
                                 ),
-                              recognizer: TapGestureRecognizer()
-                                ..onTap = () {
-                                  Get.offAllNamed(AppRoutes.login);
-                                }
+                                children: [
+                                  TextSpan(
+                                    text: 'Sign In',
+                                    style: context.textStyle.bodyMedium?.copyWith(
+                                      color: context.colorScheme.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        Get.offAllNamed(AppRoutes.login);
+                                      },
                                   )
-                            ],
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
 
-                      Spacing.h24,
+                          Spacing.h24,
 
-                      /// ===== TERMS & CONDITIONS =====
-                      Center(
-                        child: Text(
-                          'By creating an account, you agree to our\nTerms & Conditions and Privacy Policy',
-                          textAlign: TextAlign.center,
-                          style: context.textStyle.bodySmall?.copyWith(
-                            color: context.colorScheme.outline,
+                          /// ===== TERMS & CONDITIONS =====
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Text(
+                                'By creating an account, you agree to our Terms & Conditions and Privacy Policy',
+                                textAlign: TextAlign.center,
+                                style: context.textStyle.bodySmall?.copyWith(
+                                  color: context.colorScheme.outline,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
 
-                      Spacing.h24,
-                    ],
+                          Spacing.h32,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLabel(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: context.textStyle.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: context.colorScheme.onSurface,
         ),
       ),
     );

@@ -10,6 +10,7 @@ import 'core/common_controller.dart';
 import 'core/constants/app_constants.dart';
 import 'core/managers/storage_manager.dart';
 import 'core/network/api_client.dart';
+import 'core/services/location_service.dart';
 import 'core/theme/theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,7 @@ void main() async {
   );
   Get.lazyPut(() => CommonController(), fenix: true);
   Get.lazyPut(() => ApiClient(), fenix: true);
+  Get.put(LocationService());
   runApp(const MyApp());
 }
 
@@ -36,7 +38,9 @@ class MyApp extends StatelessWidget {
     MaterialTheme theme = MaterialTheme(textTheme);
     return GetMaterialApp(
       title: 'Water Kart',
-      theme:theme.light(),
+      theme: theme.light(),
+      darkTheme: theme.dark(),
+      themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
       getPages: AppPages.pages,
       initialRoute: isLoggedIn ? AppRoutes.dashboard : AppRoutes.onboarding,

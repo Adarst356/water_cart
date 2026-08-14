@@ -12,7 +12,7 @@ class DottedBorderContainer extends StatelessWidget {
     super.key,
     required this.child,
     this.strokeWidth = 1,
-    this.color = Colors.grey,
+    this.color = const Color(0xFF9E9E9E),
     this.dashWidth = 4,
     this.dashSpacing = 4,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),

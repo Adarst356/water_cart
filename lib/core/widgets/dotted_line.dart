@@ -12,7 +12,7 @@ class DottedDivider extends StatelessWidget {
   const DottedDivider({
     super.key,
     this.height = 1,
-    this.color = Colors.grey,
+    this.color = const Color(0xFF9E9E9E),
     this.dashWidth = 4,
     this.dashSpacing = 2,
   });
@@ -42,7 +42,7 @@ class DottedTextDivider extends StatelessWidget {
   const DottedTextDivider({
     super.key,
     this.height = 1,
-    this.color = Colors.grey,
+    this.color = const Color(0xFF9E9E9E),
     this.dashWidth = 4,
     this.dashSpacing = 2,
     this.text,

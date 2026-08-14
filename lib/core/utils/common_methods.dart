@@ -11,6 +11,7 @@ import 'package:water_kart/route/app_routes.dart';
 
 import '../managers/storage_manager.dart';
 import '../theme/theme_colors.dart';
+import '../theme/theme_extensions.dart';
 import '../widgets/rounded_button.dart';
 import 'extensions.dart';
 
@@ -22,21 +23,25 @@ void showErrorDialog(
   VoidCallback? onAction,
 }) {
   final context = Get.context;
+  if (context == null) return;
+
   Get.defaultDialog(
+    backgroundColor: context.colorScheme.surface,
     contentPadding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
     titlePadding: const EdgeInsets.only(top: 16, bottom: 8),
     title: 'Message',
     titleStyle: TextStyle(
-      color: Colors.red[800],
+      color: context.colorScheme.error,
       fontSize: 18,
       fontWeight: FontWeight.w600,
     ),
     middleText: msg != null ? '$error\n$msg' : error,
+    middleTextStyle: TextStyle(color: context.colorScheme.onSurface),
     textConfirm: onAction == null ? null : positiveButtonName,
     textCancel: onAction == null ? "OK" : 'Cancel',
-    // cancelTextColor: context?.colorScheme.primary,
-    // buttonColor: context?.colorScheme.primary,
-    confirmTextColor: Colors.white,
+    confirmTextColor: context.colorScheme.onError,
+    cancelTextColor: context.colorScheme.primary,
+    buttonColor: context.colorScheme.error,
     onConfirm: onAction == null
         ? null
         : () {
@@ -55,21 +60,25 @@ void showSuccessDialog(
   String? buttonName,
   VoidCallback? onClose,
 }) {
+  final context = Get.context;
+  if (context == null) return;
+
   Get.defaultDialog(
+    backgroundColor: context.colorScheme.surface,
     barrierDismissible: onClose != null,
     contentPadding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
     titlePadding: const EdgeInsets.only(top: 16, bottom: 8),
     title: 'Message',
     titleStyle: TextStyle(
-      color: Colors.green[800],
+      color: context.customColors.success,
       fontSize: 18,
       fontWeight: FontWeight.w600,
     ),
     middleText: msg != null ? '$data\n$msg' : data,
+    middleTextStyle: TextStyle(color: context.colorScheme.onSurface),
     textConfirm: buttonName ?? '       OK       ',
-    // buttonColor: Get.context?.colorScheme.primary,
-    confirmTextColor: Colors.white,
-    buttonColor: Colors.green[800],
+    confirmTextColor: context.customColors.onSuccess,
+    buttonColor: context.customColors.success,
     onConfirm: () {
       Get.back();
       onClose?.call();
@@ -107,25 +116,27 @@ String getErrorMsg(dynamic obj) {
 }
 
 void showErrorToast(String msg) {
+  final context = Get.context;
   Fluttertoast.showToast(
     msg: msg,
     toastLength: Toast.LENGTH_SHORT,
     gravity: ToastGravity.BOTTOM,
     timeInSecForIosWeb: 1,
-    backgroundColor: ThemeColors.colorRed,
-    textColor: Colors.white,
+    backgroundColor: context?.colorScheme.error ?? const Color(0xFFBF1007),
+    textColor: context?.colorScheme.onError ?? Colors.white,
     fontSize: 16.0,
   );
 }
 
 void showSuccessToast(String msg) {
+  final context = Get.context;
   Fluttertoast.showToast(
     msg: msg,
     toastLength: Toast.LENGTH_SHORT,
     gravity: ToastGravity.BOTTOM,
     timeInSecForIosWeb: 1,
-    backgroundColor: ThemeColors.colorGreen,
-    textColor: Colors.white,
+    backgroundColor: context?.customColors.success ?? const Color(0xFF42A048),
+    textColor: context?.customColors.onSuccess ?? Colors.white,
     fontSize: 16.0,
   );
 }
@@ -145,9 +156,9 @@ Future<T?> openBottomSheet<T>({
 
     SafeArea(
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        decoration: BoxDecoration(
+          color: Get.context?.colorScheme.surface ?? Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Builder(
           builder: (context) {
@@ -177,7 +188,7 @@ Future<T?> openBottomSheet<T>({
                           },
                           child: Icon(
                             Icons.cancel,
-                            color: Colors.black,
+                            color: context.colorScheme.onSurface,
                             size: 32,
                           ),
                         ),
@@ -187,7 +198,7 @@ Future<T?> openBottomSheet<T>({
                 ),
                 Spacing.h8,
                 Divider(
-                  color: context.colorScheme.outline.withAlpha(60),
+                  color: context.colorScheme.outline.withOpacityX(0.2),
                   height: 0,
                 ),
                 Flexible(child: body),
@@ -211,110 +222,115 @@ Future<void> showConfirmationDialog({
   VoidCallback? onCancel,
 }) {
   return Get.dialog(
-    Dialog(
-      backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.all(24),
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          // Main Card
-          Container(
-            margin: const EdgeInsets.only(top: 40),
-            padding: const EdgeInsets.fromLTRB(20, 72, 20, 24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                if (message?.isNotEmpty == true) ...[
-                  Spacing.h8,
+    Builder(builder: (context) {
+      return Dialog(
+        backgroundColor: context.colorScheme.surface,
+        insetPadding: const EdgeInsets.all(24),
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            // Main Card
+            Container(
+              margin: const EdgeInsets.only(top: 40),
+              padding: const EdgeInsets.fromLTRB(20, 72, 20, 24),
+              decoration: BoxDecoration(
+                color: context.colorScheme.surface,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    message!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                    title,
+                    style: context.textStyle.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                ],
-
-                if (body != null) ...[Spacing.h16, body],
-
-                Spacing.h16,
-                Row(
-                  children: [
-                    Expanded(
-                      child: RoundedButton(
-                        text: negativeButton,
-                        backgroundColor: ThemeColors.colorRed,
-                        foregroundColor: Colors.white,
-                        onPressed: () {
-                          Get.back();
-                          onCancel?.call();
-                        },
-                      ),
-                    ),
-                    Spacing.w16,
-                    Expanded(
-                      child: RoundedButton(
-                        text: positiveButton,
-                        backgroundColor: ThemeColors.colorGreen,
-                        foregroundColor: Colors.white,
-                        onPressed: () {
-                          Get.back();
-                          onConfirm?.call();
-                        },
-                      ),
+                  if (message?.isNotEmpty == true) ...[
+                    Spacing.h8,
+                    Text(
+                      message!,
+                      textAlign: TextAlign.center,
+                      style: context.textStyle.bodyMedium?.copyWith(color: context.colorScheme.outline),
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
 
-          // Top Emoji + Wave Header
-          Container(
-            height: 88,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Color(0xffF3D065),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
+                  if (body != null) ...[Spacing.h16, body],
+
+                  Spacing.h16,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: RoundedButton(
+                          text: negativeButton,
+                          backgroundColor: context.colorScheme.error,
+                          foregroundColor: context.colorScheme.onError,
+                          onPressed: () {
+                            Get.back();
+                            onCancel?.call();
+                          },
+                        ),
+                      ),
+                      Spacing.w16,
+                      Expanded(
+                        child: RoundedButton(
+                          text: positiveButton,
+                          backgroundColor: context.customColors.success,
+                          foregroundColor: context.customColors.onSuccess,
+                          onPressed: () {
+                            Get.back();
+                            onConfirm?.call();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
 
-          // Emoji Avatar
-          Container(
-            margin: const EdgeInsets.only(top: 44),
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
+            // Top Emoji + Wave Header
+            Container(
+              height: 88,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: context.customColors.warning.withOpacityX(0.8),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
+              ),
             ),
-            child: CircleAvatar(
-              radius: 28,
-              backgroundColor: Colors.orange.shade600,
-              child: Icon(icon, size: 32, color: Colors.white),
+
+            // Emoji Avatar
+            Container(
+              margin: const EdgeInsets.only(top: 44),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: context.colorScheme.surface,
+                shape: BoxShape.circle,
+              ),
+              child: CircleAvatar(
+                radius: 28,
+                backgroundColor: context.customColors.warning,
+                child: Icon(icon, size: 32, color: context.customColors.onWarning),
+              ),
             ),
-          ),
-        ],
-      ),
-    ),
+          ],
+        ),
+      );
+    }),
   );
 }
 
 void showComingSoonDialog() {
+  final context = Get.context;
   Get.defaultDialog(
-    backgroundColor: Colors.white,
+    backgroundColor: context?.colorScheme.surface ?? Colors.white,
     title: "Coming Soon",
+    titleStyle: TextStyle(color: context?.colorScheme.onSurface),
     middleText: "This feature will be available soon.",
+    middleTextStyle: TextStyle(color: context?.colorScheme.onSurface),
     textConfirm: "OK",
-    confirmTextColor: Colors.white,
-    buttonColor: ThemeColors.colorGreen,
+    confirmTextColor: context?.customColors.onSuccess ?? Colors.white,
+    buttonColor: context?.customColors.success ?? const Color(0xFF42A048),
     onConfirm: () => Get.back(),
   );
 }
@@ -444,13 +460,14 @@ List<List<T>> divideListIntoChunks<T>(List<T> originalList, {int count = 19}) {
 }
 
 void showToast(String message) {
+  final context = Get.context;
   Fluttertoast.showToast(
     msg: message,
     toastLength: Toast.LENGTH_SHORT,
     gravity: ToastGravity.BOTTOM,
     timeInSecForIosWeb: 1,
-    backgroundColor: Colors.black,
-    textColor: Colors.white,
+    backgroundColor: context?.colorScheme.onSurface ?? Colors.black,
+    textColor: context?.colorScheme.surface ?? Colors.white,
     fontSize: 16.0,
   );
 }
@@ -466,7 +483,7 @@ Future<void> showLogoutDialog({
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -476,12 +493,12 @@ Future<void> showLogoutDialog({
               height: 48,
               width: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFEEEE),
+                color: context.colorScheme.error.withOpacityX(0.1),
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.logout_rounded,
-                color: Color(0xFFF44336),
+                color: context.colorScheme.error,
                 size: 24,
               ),
             ),
@@ -515,8 +532,8 @@ Future<void> showLogoutDialog({
                     child: ElevatedButton(
                       onPressed: () => Get.back(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF3F4F6),
-                        foregroundColor: const Color(0xFF374151),
+                        backgroundColor: context.colorScheme.surfaceContainerHigh,
+                        foregroundColor: context.colorScheme.onSurface,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -541,8 +558,8 @@ Future<void> showLogoutDialog({
                         Get.offAllNamed(AppRoutes.login);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: ThemeColors.colorRed,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.colorScheme.error,
+                        foregroundColor: context.colorScheme.onError,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),

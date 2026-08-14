@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../data/models/user_model.dart';
 
 class StorageManager {
@@ -44,4 +45,51 @@ class StorageManager {
   }
 
   static const onboardingDone = 'onboarding_done';
+  static const savedEmailsKey = 'saved_emails';
+
+  static const _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+
+  static List<String> getSavedEmails() {
+    final List<dynamic>? emails = storage.read(savedEmailsKey);
+    return emails?.map((e) => e.toString()).toList() ?? [];
+  }
+
+  static Future<void> saveEmail(String email) async {
+    if (email.isEmpty) return;
+    
+    final List<String> emails = getSavedEmails();
+    // Remove if already exists to move it to the top
+    emails.remove(email);
+    emails.insert(0, email);
+    
+    // Limit to last 5 unique emails
+    final limitedEmails = emails.take(5).toList();
+    return storage.write(savedEmailsKey, limitedEmails);
+  }
+
+  static Future<void> removeSavedEmail(String email) async {
+    final List<String> emails = getSavedEmails();
+    emails.remove(email);
+    await deletePassword(email); // Also wipe password
+    return storage.write(savedEmailsKey, emails);
+  }
+
+  // --- Secure Password Storage ---
+
+  static Future<void> savePassword(String email, String password) async {
+    final key = 'pw_$email';
+    await _secureStorage.write(key: key, value: password);
+  }
+
+  static Future<String?> getPassword(String email) async {
+    final key = 'pw_$email';
+    return await _secureStorage.read(key: key);
+  }
+
+  static Future<void> deletePassword(String email) async {
+    final key = 'pw_$email';
+    await _secureStorage.delete(key: key);
+  }
 }

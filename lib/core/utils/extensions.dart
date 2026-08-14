@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
@@ -34,7 +33,7 @@ extension PositionToGeoLocation on Position {
           heading: heading,
           speed: speed,
           speedAccuracy: speedAccuracy,
-          timestamp: timestamp ?? DateTime.now(),
+          timestamp: timestamp,
           nativeFullAddress: nativeData['fullAddress'],
           name: nativeData['name'],
           street: nativeData['street'],
@@ -59,15 +58,24 @@ extension PositionToGeoLocation on Position {
       heading: heading,
       speed: speed,
       speedAccuracy: speedAccuracy,
-      timestamp: timestamp ?? DateTime.now(),
+      timestamp: timestamp,
     );
   }
 }
 
-extension ContextExtensions on BuildContext {
-  ColorScheme get colorScheme => theme.colorScheme;
+extension WaterContextExtensions on BuildContext {
+  ColorScheme get colorScheme => Theme.of(this).colorScheme;
 
-  TextTheme get textStyle => theme.textTheme;
+  TextTheme get textStyle => Theme.of(this).textTheme;
+
+  // Responsive helpers (using unique names to avoid GetX conflicts)
+  double get screenWidth => MediaQuery.of(this).size.width;
+  double get screenHeight => MediaQuery.of(this).size.height;
+  bool get isTabletDevice => MediaQuery.of(this).size.width >= 600;
+  bool get isLandscapeMode => MediaQuery.of(this).orientation == Orientation.landscape;
+
+  TextScaler get textScaler => MediaQuery.textScalerOf(this);
+  double get textScaleFactorX => MediaQuery.textScalerOf(this).scale(1.0);
 }
 
 extension UiStateExt<T> on UiState<T> {
@@ -146,10 +154,6 @@ extension ImageFileExtensions on File {
     }
     return File(compressed.path);
   }
-
-  MultipartFile get toMultipartFile {
-    return MultipartFile(path, filename: path.split("/").last);
-  }
 }
 
 extension NullableListExt<T> on List<T>? {
@@ -172,7 +176,20 @@ extension LocaleExtension on Locale? {
 extension ColorExtension on Color {
   Color withOpacityX(double opacity) {
     assert(opacity >= 0.0 && opacity <= 1.0);
+    // Modern Flutter uses withValues, but for compatibility we use withAlpha
+    // as withOpacity is deprecated in newer versions.
     return withAlpha((255.0 * opacity).round());
+  }
+
+  Color withValuesX({double? alpha, double? red, double? green, double? blue}) {
+    // This is a proxy for the new withValues API to ensure future-proofing
+    // while maintaining compatibility with older SDKs if needed.
+    return Color.fromARGB(
+      (alpha != null ? (alpha * 255).round() : this.alpha),
+      (red != null ? (red * 255).round() : this.red),
+      (green != null ? (green * 255).round() : this.green),
+      (blue != null ? (blue * 255).round() : this.blue),
+    );
   }
 }
 

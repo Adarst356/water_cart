@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/extensions.dart';
+
 /// @Created by akash on 19-02-2026.
 /// Know more about author at https://akash.cloudemy.in
 
@@ -22,15 +24,24 @@ class _FloatingNavBarState extends State<FloatingNavBar> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colorScheme = context.colorScheme;
 
     return Container(
       margin: const EdgeInsets.all(16),
-      height: 56,
+      constraints: BoxConstraints(
+        minHeight: (56 * context.textScaleFactorX.clamp(1.0, 1.3)).toDouble(),
+      ),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: colorScheme.inversePrimary,
+        color: colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withOpacityX(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -67,7 +78,7 @@ class _FloatingNavBarState extends State<FloatingNavBar> {
                     padding: const EdgeInsets.all(12),
                     child: Icon(
                       _filledIcon(icons[index]),
-                      color: colorScheme.inversePrimary,
+                      color: colorScheme.onPrimary,
                     ),
                   )
                       : Padding(
@@ -75,7 +86,7 @@ class _FloatingNavBarState extends State<FloatingNavBar> {
                     child: Icon(
                       icons[index],
                       key: const ValueKey('outlined'),
-                      color: colorScheme.onSurfaceVariant,
+                      color: colorScheme.outline,
                     ),
                   ),
                 ),

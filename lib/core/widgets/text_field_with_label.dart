@@ -100,7 +100,7 @@ class TextFieldWithLabel extends StatelessWidget {
         style:
             textStyle ??
             context.textStyle.bodyMedium?.copyWith(
-              color: context.colorScheme.primary,
+              color: context.colorScheme.onSurface,
             ),
         textAlignVertical: TextAlignVertical.center,
         onChanged: onChanged,
@@ -111,7 +111,7 @@ class TextFieldWithLabel extends StatelessWidget {
         onFieldSubmitted:
             onSubmitted /*?? ((str) => FocusScope.of(context).nextFocus())*/,
         textInputAction: inputAction ?? TextInputAction.next,
-        cursorColor: themeColor ?? context.colorScheme.primaryContainer,
+        cursorColor: themeColor ?? context.colorScheme.primary,
         inputFormatters: textInputFormatter,
         decoration: InputDecoration(
           labelText: label,
@@ -121,14 +121,14 @@ class TextFieldWithLabel extends StatelessWidget {
             borderSide: BorderSide(
               color:
                   themeColor ??
-                  context.colorScheme.outlineVariant.withAlpha(120),
+                  context.colorScheme.outline.withOpacityX(0.5),
             ),
             borderRadius: BorderRadius.circular(borderRadius),
           ),
           border: OutlineInputBorder(
             borderSide: BorderSide(
               color: themeColor ?? context.colorScheme.primary,
-              width: 2,
+              width: 1.5,
             ),
             borderRadius: BorderRadius.circular(borderRadius),
           ),
@@ -143,7 +143,7 @@ class TextFieldWithLabel extends StatelessWidget {
           hintStyle:
               hintTextStyle ??
               context.textStyle.bodyMedium?.copyWith(
-                color: context.colorScheme.outlineVariant,
+                color: context.colorScheme.outline,
               ),
           fillColor: fillColor ?? context.colorScheme.surfaceContainerLowest,
           filled: filled,
@@ -295,6 +295,7 @@ class PasswordTextField extends StatefulWidget {
   final FormFieldValidator<String>? validator;
   final TextInputAction? inputAction;
   final EdgeInsetsGeometry? padding;
+  final FocusNode? focusNode;
 
   const PasswordTextField({
     super.key,
@@ -305,6 +306,7 @@ class PasswordTextField extends StatefulWidget {
     this.validator,
     this.inputAction,
     this.padding,
+    this.focusNode,
   });
 
   @override
@@ -324,6 +326,7 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
           ),
       child: TextFormField(
         controller: widget.controller,
+        focusNode: widget.focusNode,
         enabled: widget.enabled,
         validator: widget.validator,
         obscureText: obscureText,
@@ -473,33 +476,33 @@ class DropDownTextField<T> extends StatelessWidget {
               labelText: label,
               labelStyle: context.textStyle.bodyMedium,
               isDense: isDense,
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color:
-                      themeColor ??
-                      context.colorScheme.outlineVariant.withAlpha(120),
-                ),
-                borderRadius: BorderRadius.circular(32),
-              ),
-              border: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: themeColor ?? context.colorScheme.primary,
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(32),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: themeColor ?? context.colorScheme.primary,
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(32),
-              ),
-              hintStyle: context.textStyle.bodyMedium?.copyWith(
-                color: context.colorScheme.outlineVariant,
-              ),
-              fillColor:
-                  fillColor ?? context.colorScheme.surfaceContainerLowest,
+            enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color:
+                  themeColor ??
+                  context.colorScheme.outline.withOpacityX(0.5),
+            ),
+            borderRadius: BorderRadius.circular(32),
+          ),
+          border: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: themeColor ?? context.colorScheme.primary,
+              width: 1.5,
+            ),
+            borderRadius: BorderRadius.circular(32),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: themeColor ?? context.colorScheme.primary,
+              width: 2,
+            ),
+            borderRadius: BorderRadius.circular(32),
+          ),
+          hintStyle: context.textStyle.bodyMedium?.copyWith(
+            color: context.colorScheme.outline,
+          ),
+          fillColor:
+              fillColor ?? context.colorScheme.surfaceContainerLowest,
               filled: filled,
               contentPadding: contentPadding,
               floatingLabelBehavior: FloatingLabelBehavior.auto,
@@ -603,14 +606,14 @@ class PassWordTextFormFieldWithLabel extends StatelessWidget {
               borderSide: BorderSide(
                 color:
                     themeColor ??
-                    context.colorScheme.outlineVariant.withAlpha(120),
+                    context.colorScheme.outline.withOpacityX(0.5),
               ),
               borderRadius: BorderRadius.circular(32),
             ),
             border: OutlineInputBorder(
               borderSide: BorderSide(
                 color: themeColor ?? context.colorScheme.primary,
-                width: 2,
+                width: 1.5,
               ),
               borderRadius: BorderRadius.circular(32),
             ),
@@ -625,14 +628,14 @@ class PassWordTextFormFieldWithLabel extends StatelessWidget {
             hintStyle:
                 hintTextStyle ??
                 context.textStyle.bodyMedium?.copyWith(
-                  color: context.colorScheme.outlineVariant,
+                  color: context.colorScheme.outline,
                 ),
             fillColor: fillColor ?? context.colorScheme.surfaceContainerLowest,
             filled: filled,
             prefixIcon: showPrefixIcon
                 ? Icon(
                     Icons.lock_outline,
-                    color: context.colorScheme.primaryContainer,
+                    color: context.colorScheme.primary,
                   )
                 : null,
             suffixIcon: Padding(

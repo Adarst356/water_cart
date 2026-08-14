@@ -16,6 +16,11 @@ import '../modules/auth/signup/signup_controller.dart';
 import '../modules/dashboard/dashboard_controller.dart';
 import '../modules/dashboard/dashboard_screen.dart';
 import '../modules/dashboard/data/repo/dashboard_repo.dart';
+import '../modules/dashboard/order_summary/order_summary_controller.dart';
+import '../modules/dashboard/order_summary/order_summary_screen.dart';
+import '../modules/dashboard/order_summary/order_success_screen.dart';
+import '../modules/dashboard/refer_and_earn/refer_and_earn_controller.dart';
+import '../modules/dashboard/refer_and_earn/refer_and_earn_screen.dart';
 import '../modules/dashboard/saved_address/saved_address_screen.dart';
 import '../modules/dashboard/subscription/subscriptions_screen.dart';
 import '../modules/dashboard/water_details/water_details_screen.dart';
@@ -104,6 +109,25 @@ class AppPages {
       binding: BindingsBuilder(() {
        //  Get.lazyPut(() => DashboardRepo());
       Get.lazyPut(() => DashboardController(repo: Get.find()));
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.orderSummary,
+      page: () => OrderSummaryScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => SavedAddressController());
+        Get.lazyPut(() => OrderSummaryController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.orderSuccess,
+      page: () => const OrderSuccessScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.referAndEarn,
+      page: () => const ReferAndEarnScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => ReferAndEarnController());
       }),
     ),
   ];
