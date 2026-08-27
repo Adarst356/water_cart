@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get/get.dart';
+import 'package:unity_levelplay_mediation/unity_levelplay_mediation.dart';
 import 'package:water_kart/core/network/ui_state.dart';
 import 'package:water_kart/core/widgets/error_text_widget.dart';
 import 'package:water_kart/core/widgets/loader.dart';
 import 'package:water_kart/route/app_routes.dart';
+import '../../../AdsService.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/extensions.dart';
+import '../../../core/services/ad_mob_service.dart';
 import '../../../core/utils/spacing.dart';
+import '../../../core/widgets/ad_mob_banner.dart';
+import '../../../core/widgets/ad_mob_native.dart';
 import '../../../core/widgets/image_widget.dart';
 import '../../../core/widgets/loction_wrapper.dart';
 import '../../../core/widgets/search_text_field.dart';
@@ -16,6 +21,7 @@ import '../data/model/product_list_model.dart';
 
 /// @Created by Adarsh Tiwari on 6/17/2026
 /// Refactored for full responsiveness and adaptive grid.
+/// Unity LevelPlay banner ad section added.
 
 class HomeScreen extends GetView<DashboardController> {
   const HomeScreen({super.key});
@@ -83,11 +89,11 @@ class HomeScreen extends GetView<DashboardController> {
                   ),
                   const SizedBox(height: 12),
                   Obx(
-                    () => Row(
+                        () => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         controller.banners.length,
-                        (index) => AnimatedContainer(
+                            (index) => AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           height: 6,
@@ -107,7 +113,7 @@ class HomeScreen extends GetView<DashboardController> {
             ),
 
             const SliverToBoxAdapter(child: SizedBox(height: 16)),
-            
+
             // Rotating Hydration Fact
             SliverToBoxAdapter(
               child: _HydrationFactCard(),
@@ -146,6 +152,13 @@ class HomeScreen extends GetView<DashboardController> {
             // Consumption Calculator
             SliverToBoxAdapter(
               child: _ConsumptionCalculator(),
+            ),
+
+            const SliverToBoxAdapter(child: Spacing.h24),
+
+            // --- NEW: Google AdMob Banner ---
+            const SliverToBoxAdapter(
+              child: AdMobBanner(),
             ),
 
             const SliverToBoxAdapter(child: Spacing.h24),
@@ -192,7 +205,7 @@ class HomeScreen extends GetView<DashboardController> {
             const SliverToBoxAdapter(child: Spacing.h12),
             SliverToBoxAdapter(
               child: Obx(
-                () => categoryChips(
+                    () => categoryChips(
                   context,
                   categories: controller.categories,
                   selectedIndex: controller.selectedCategory.value,
@@ -219,20 +232,38 @@ class HomeScreen extends GetView<DashboardController> {
                         mainAxisExtent: (130 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5)).toDouble(),
                       ),
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final item = data[index];
+                            (context, index) {
+                          // Show Native Ad every 4 items to make the list look realistic
+                          if (index > 0 && index % 2 == 0) {
+                            return const AdMobNative();
+                          }
+                          
+                          // Adjust index for data list
+                          final dataIndex = index - (index ~/ 2);
+                          if (dataIndex >= data.length) return null;
+                          
+                          final item = data[dataIndex];
                           return _supplierCard(
                             context,
                             onTap: () {
-                              Get.toNamed(
-                                AppRoutes.waterDetails,
-                                arguments: item.id,
+                              // Show Loading Dialog
+                              Get.dialog(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
+                              
+                              // Show Interstitial
+                              AdMobService.showInterstitialAd(
+                                onAdDismissed: (ad) {
+                                  if (Get.isDialogOpen ?? false) Get.back();
+                                  Get.toNamed(
+                                    AppRoutes.waterDetails,
+                                    arguments: item.id,
+                                  );
+                                },
                               );
                             },
                             data: item,
                           );
                         },
-                        childCount: data.length,
+                        childCount: data.length + (data.length ~/ 2),
                       ),
                     ),
                   );
@@ -325,26 +356,55 @@ class HomeScreen extends GetView<DashboardController> {
           ),
           const SizedBox(width: 12),
           // Water Points Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.amber.withOpacityX(0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withOpacityX(0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.stars_rounded, color: Colors.amber, size: 16),
-                const SizedBox(width: 6),
-                Obx(() => Text(
-                  '${controller.waterPoints.value}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: Colors.orange,
-                  ),
-                )),
-              ],
+          GestureDetector(
+            onTap: () {
+              Get.dialog(
+                const Center(child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 12),
+                    Text('Loading Reward Ad...', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ],
+                )), 
+                barrierDismissible: false
+              );
+              
+              AdMobService.showRewardedAd(
+                onUserEarnedReward: (reward) {
+                  if (Get.isDialogOpen ?? false) Get.back();
+                  controller.waterPoints.value += 50;
+                  Get.snackbar(
+                    'Reward Earned! 🥳', 
+                    '50 WaterPoints added to your wallet',
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: context.customColors.success,
+                    colorText: Colors.white,
+                  );
+                },
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.amber.withOpacityX(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.amber.withOpacityX(0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.stars_rounded, color: Colors.amber, size: 16),
+                  const SizedBox(width: 6),
+                  Obx(() => Text(
+                    '${controller.waterPoints.value}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Colors.orange,
+                    ),
+                  )),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -398,18 +458,18 @@ Widget categoryChips(BuildContext context, {
               borderRadius: BorderRadius.circular(22),
               boxShadow: active
                   ? [
-                      BoxShadow(
-                        color: context.colorScheme.primary.withOpacityX(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      )
-                    ]
+                BoxShadow(
+                  color: context.colorScheme.primary.withOpacityX(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                )
+              ]
                   : [
-                      BoxShadow(
-                        color: context.colorScheme.shadow.withOpacityX(0.03),
-                        blurRadius: 4,
-                      )
-                    ],
+                BoxShadow(
+                  color: context.colorScheme.shadow.withOpacityX(0.03),
+                  blurRadius: 4,
+                )
+              ],
             ),
             child: Text(
               categories[index],
@@ -424,6 +484,166 @@ Widget categoryChips(BuildContext context, {
       },
     ),
   );
+}
+
+/// --- Unity LevelPlay Banner Ad Section ---
+/// Real LevelPlayBannerAdView widget (renders inline, not an overlay).
+/// Ad Unit ID configured in AdsService (levelplay_ads_service.dart).
+class _AdBannerSection extends StatefulWidget {
+  const _AdBannerSection();
+
+  @override
+  State<_AdBannerSection> createState() => _AdBannerSectionState();
+}
+
+class _AdBannerSectionState extends State<_AdBannerSection> with LevelPlayBannerAdViewListener {
+  final GlobalKey<LevelPlayBannerAdViewState> _bannerKey = GlobalKey<LevelPlayBannerAdViewState>();
+  final LevelPlayAdSize _adSize = LevelPlayAdSize.BANNER;
+  bool _adFailed = false;
+  bool _isAdLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initAd();
+  }
+
+  Future<void> _initAd() async {
+    debugPrint('AdBannerSection: Waiting for LevelPlay init...');
+    // Wait for the SDK to be initialized before loading the ad.
+    final success = await AdsService.instance.onInitialized;
+    if (success && mounted) {
+      debugPrint('AdBannerSection: LevelPlay initialized, loading ad...');
+      // Small delay to ensure the widget is fully settled in the layout.
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          _bannerKey.currentState?.loadAd();
+        }
+      });
+    } else {
+      debugPrint('AdBannerSection: LevelPlay initialization failed or timed out.');
+    }
+  }
+
+  @override
+  void dispose() {
+    _bannerKey.currentState?.destroy();
+    super.dispose();
+  }
+
+  int _tapCount = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_adFailed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: InkWell(
+          onTap: () {
+            _tapCount++;
+            if (_tapCount >= 3) {
+              // Trigger the validation tool
+              LevelPlay.validateIntegration();
+              _tapCount = 0;
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            height: 60,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [context.colorScheme.primary, context.colorScheme.primaryContainer],
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                const SizedBox(width: 16),
+                const Icon(Icons.local_offer_rounded, color: Colors.white),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Exclusive discounts on your first 5 orders!',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    setState(() => _adFailed = false);
+                    _initAd();
+                  },
+                  icon: const Icon(Icons.refresh, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        width: double.infinity,
+        height: _adSize.height.toDouble(),
+        decoration: BoxDecoration(
+          color: context.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        alignment: Alignment.center,
+        child: LevelPlayBannerAdView(
+          key: _bannerKey,
+          adUnitId: AdsService.instance.bannerAdUnitId,
+          adSize: _adSize,
+          listener: this,
+          placementName: 'HomeScreenBanner',
+        ),
+      ),
+    );
+  }
+
+  @override
+  void onAdClicked(LevelPlayAdInfo adInfo) {
+    debugPrint('Home banner clicked');
+  }
+
+  @override
+  void onAdCollapsed(LevelPlayAdInfo adInfo) {}
+
+  @override
+  void onAdDisplayFailed(LevelPlayAdInfo adInfo, LevelPlayAdError error) {
+    debugPrint('Home banner display failed: ${error.errorMessage} (Code: ${error.errorCode})');
+    if (mounted) setState(() => _adFailed = true);
+  }
+
+  @override
+  void onAdDisplayed(LevelPlayAdInfo adInfo) {
+    debugPrint('Home banner displayed');
+    if (mounted) setState(() => _adFailed = false);
+  }
+
+  @override
+  void onAdExpanded(LevelPlayAdInfo adInfo) {}
+
+  @override
+  void onAdLeftApplication(LevelPlayAdInfo adInfo) {}
+
+  @override
+  void onAdLoadFailed(LevelPlayAdError error) {
+    debugPrint('Home banner load failed: ${error.errorMessage} (Code: ${error.errorCode})');
+    if (mounted) setState(() => _adFailed = true);
+  }
+
+  @override
+  void onAdLoaded(LevelPlayAdInfo adInfo) {
+    debugPrint('Home banner loaded successfully');
+    if (mounted) {
+      setState(() {
+        _isAdLoaded = true;
+        _adFailed = false;
+      });
+    }
+  }
 }
 
 class _ConsumptionCalculator extends StatefulWidget {

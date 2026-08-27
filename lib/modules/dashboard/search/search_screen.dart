@@ -8,6 +8,7 @@ import 'package:water_kart/core/widgets/search_text_field.dart';
 import 'package:water_kart/route/app_routes.dart';
 import '../../../core/network/ui_state.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/widgets/ad_mob_native.dart';
 import '../../../core/widgets/image_widget.dart';
 import '../../../core/widgets/loction_wrapper.dart';
 import '../dashboard_controller.dart';
@@ -65,11 +66,20 @@ class SearchScreen extends GetView<DashboardController> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.all(16),
-                          itemCount: data.length,
-                          separatorBuilder: (_, _) =>
+                          itemCount: data.length + (data.length ~/ 3), // Add space for ads
+                          separatorBuilder: (_, __) =>
                           const SizedBox(height: 12),
                           itemBuilder: (_, index) {
-                            final item = data[index];
+                            // Show Ad every 3 items
+                            if (index > 0 && index % 3 == 0) {
+                              return const AdMobNative();
+                            }
+                            
+                            // Adjust index for data
+                            final itemIndex = index - (index ~/ 3);
+                            if (itemIndex >= data.length) return const SizedBox();
+
+                            final item = data[itemIndex];
                             return SupplierCard(
                               supplier: item,
                               onTap: () {

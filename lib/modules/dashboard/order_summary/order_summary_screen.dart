@@ -4,6 +4,7 @@ import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/image_widget.dart';
 import '../../../core/widgets/rounded_button.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/services/ad_mob_service.dart';
 import 'order_summary_controller.dart';
 import '../data/model/add_cart_model.dart';
 import '../../../route/app_routes.dart';
@@ -533,7 +534,12 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
           RoundedButton(
             text: 'Place Order',
             width: 160,
-            onPressed: () => controller.placeOrder(),
+            onPressed: () {
+              // Show ad before placing order
+              AdMobService.showInterstitialAd(
+                onAdDismissed: (ad) => controller.placeOrder(),
+              );
+            },
           ),
         ],
       ),

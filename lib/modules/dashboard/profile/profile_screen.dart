@@ -9,6 +9,7 @@ import 'package:water_kart/route/app_routes.dart';
 
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/common_methods.dart';
+import '../../../core/widgets/ad_mob_banner.dart';
 
 /// @Created by Adarsh Tiwari on 6/17/2026
 class ProfileScreen extends StatelessWidget {
@@ -91,6 +92,10 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _buildLogoutButton(context),
             const SizedBox(height: 24),
+            
+            // --- NEW: Ad Section in Profile ---
+            const AdMobBanner(),
+            
             const SizedBox(height: 50),
           ],
         ),

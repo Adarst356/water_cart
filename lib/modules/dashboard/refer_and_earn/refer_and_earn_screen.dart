@@ -170,6 +170,17 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
               color: context.colorScheme.onSurfaceVariant,
             ),
           ),
+
+          const SizedBox(height: 16),
+
+          OutlinedButton(
+            onPressed: controller.shareReferral,
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: context.colorScheme.primary),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const Text('SHARE NOW'),
+          ),
         ],
       ),
     );
@@ -306,77 +317,85 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
 
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 12,
-          ),
           decoration: BoxDecoration(
-            color: context.colorScheme.secondary.withOpacityX(0.35),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: context.colorScheme.primary.withOpacityX(0.2),
-              width: 1.5,
-            ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Obx(
-                      () => SizedBox(
-                    width: double.infinity,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        controller.referralCode.value,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        style: context.textStyle.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2,
-                          color: context.colorScheme.onPrimary.withAlpha(255),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              SizedBox(
-                height: 44,
-                child: ElevatedButton(
-                  onPressed: controller.copyCode,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colorScheme.primary,
-                    foregroundColor: context.colorScheme.onPrimary,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                    ),
-                    minimumSize: const Size(
-                      0,
-                      44,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      'COPY',
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
+            color: context.colorScheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: context.colorScheme.primary.withOpacityX(0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 4),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              children: [
+                // Background Pattern or Dots for "Ticket" feel
+                Positioned(
+                  top: -10,
+                  left: -10,
+                  child: CircleAvatar(
+                    radius: 20,
+                    backgroundColor: context.colorScheme.primary.withOpacityX(0.05),
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Obx(
+                              () => Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      controller.referralCode.value,
+                                      style: context.textStyle.headlineMedium?.copyWith(
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 4,
+                                        color: context.colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'TAP TO COPY',
+                                    style: context.textStyle.labelSmall?.copyWith(
+                                      color: context.colorScheme.outline,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 16),
+
+                      IconButton(
+                        onPressed: controller.copyCode,
+                        style: IconButton.styleFrom(
+                          backgroundColor: context.colorScheme.primary,
+                          foregroundColor: context.colorScheme.onPrimary,
+                          padding: const EdgeInsets.all(12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: const Icon(Icons.copy_rounded, size: 24),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -655,7 +674,7 @@ class ReferAndEarnScreen extends GetView<ReferAndEarnController> {
           maxLines: 1,
           style: context.textStyle.labelSmall?.copyWith(
             fontWeight: FontWeight.w900,
-            color: context.colorScheme.onSurfaceVariant,
+            color: context.colorScheme.primary,
             letterSpacing: 1.2,
           ),
         ),
