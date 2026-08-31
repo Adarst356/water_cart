@@ -535,9 +535,8 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
             text: 'Place Order',
             width: 160,
             onPressed: () {
-              // Show ad before placing order
               AdMobService.showInterstitialAd(
-                onAdDismissed: (ad) => controller.placeOrder(),
+                onAdDismissed: () => controller.placeOrder(),
               );
             },
           ),

@@ -13,11 +13,14 @@ import 'core/managers/storage_manager.dart';
 import 'core/network/api_client.dart';
 import 'core/services/ad_mob_service.dart';
 import 'core/services/location_service.dart';
+import 'core/services/unity_ads_service.dart';
 import 'core/theme/theme.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AdsService.instance.init();
   await AdMobService.init();
+  await UnityAdsService.init();
   await StorageManager.init();
 
   await Supabase.initialize(

@@ -10,12 +10,14 @@ import '../../../AdsService.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/services/ad_mob_service.dart';
+import '../../../core/services/unity_ads_service.dart';
 import '../../../core/utils/spacing.dart';
 import '../../../core/widgets/ad_mob_banner.dart';
 import '../../../core/widgets/ad_mob_native.dart';
 import '../../../core/widgets/image_widget.dart';
 import '../../../core/widgets/loction_wrapper.dart';
 import '../../../core/widgets/search_text_field.dart';
+import '../../../core/widgets/unity_ad_banner.dart';
 import '../dashboard_controller.dart';
 import '../data/model/product_list_model.dart';
 
@@ -161,6 +163,11 @@ class HomeScreen extends GetView<DashboardController> {
               child: AdMobBanner(),
             ),
 
+            // --- NEW: Unity Test Ad Banner ---
+            const SliverToBoxAdapter(
+              child: UnityAdBanner(),
+            ),
+
             const SliverToBoxAdapter(child: Spacing.h24),
 
             // Trending Section (Header + List together in Obx)
@@ -232,27 +239,22 @@ class HomeScreen extends GetView<DashboardController> {
                         mainAxisExtent: (130 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5)).toDouble(),
                       ),
                       delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                          // Show Native Ad every 4 items to make the list look realistic
-                          if (index > 0 && index % 2 == 0) {
+                        (context, index) {
+                          // Show Native Ad every 4 items for clean layout
+                          if (index > 0 && index % 4 == 0) {
                             return const AdMobNative();
                           }
                           
                           // Adjust index for data list
-                          final dataIndex = index - (index ~/ 2);
+                          final dataIndex = index - (index ~/ 4);
                           if (dataIndex >= data.length) return null;
                           
                           final item = data[dataIndex];
                           return _supplierCard(
                             context,
                             onTap: () {
-                              // Show Loading Dialog
-                              Get.dialog(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
-                              
-                              // Show Interstitial
-                              AdMobService.showInterstitialAd(
-                                onAdDismissed: (ad) {
-                                  if (Get.isDialogOpen ?? false) Get.back();
+                              UnityAdsService.showInterstitialAd(
+                                onAdComplete: () {
                                   Get.toNamed(
                                     AppRoutes.waterDetails,
                                     arguments: item.id,
@@ -263,7 +265,7 @@ class HomeScreen extends GetView<DashboardController> {
                             data: item,
                           );
                         },
-                        childCount: data.length + (data.length ~/ 2),
+                        childCount: data.length + (data.length ~/ 4),
                       ),
                     ),
                   );
@@ -358,28 +360,37 @@ class HomeScreen extends GetView<DashboardController> {
           // Water Points Badge
           GestureDetector(
             onTap: () {
-              Get.dialog(
-                const Center(child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 12),
-                    Text('Loading Reward Ad...', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  ],
-                )), 
-                barrierDismissible: false
-              );
-              
-              AdMobService.showRewardedAd(
-                onUserEarnedReward: (reward) {
-                  if (Get.isDialogOpen ?? false) Get.back();
+              UnityAdsService.showRewardedAd(
+                onRewardEarned: () {
                   controller.waterPoints.value += 50;
                   Get.snackbar(
-                    'Reward Earned! 🥳', 
+                    'Unity Reward Earned! 🥳', 
                     '50 WaterPoints added to your wallet',
                     snackPosition: SnackPosition.BOTTOM,
                     backgroundColor: context.customColors.success,
                     colorText: Colors.white,
+                  );
+                },
+                onAdFailed: () {
+                  // Fallback to AdMob Rewarded
+                  AdMobService.showRewardedAd(
+                    onUserEarnedReward: (reward) {
+                      controller.waterPoints.value += 50;
+                      Get.snackbar(
+                        'AdMob Reward Earned! 🥳', 
+                        '50 WaterPoints added to your wallet',
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor: context.customColors.success,
+                        colorText: Colors.white,
+                      );
+                    },
+                    onAdFailed: () {
+                      Get.snackbar(
+                        'Ad Unavailable ⚠️', 
+                        'Reward ad is currently loading. Please try again in a few seconds.',
+                        snackPosition: SnackPosition.BOTTOM,
+                      );
+                    },
                   );
                 },
               );
@@ -387,20 +398,20 @@ class HomeScreen extends GetView<DashboardController> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.amber.withOpacityX(0.1),
+                color: context.customColors.warning.withOpacityX(0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.withOpacityX(0.3)),
+                border: Border.all(color: context.customColors.warning.withOpacityX(0.3)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.stars_rounded, color: Colors.amber, size: 16),
+                  Icon(Icons.stars_rounded, color: context.customColors.warning, size: 16),
                   const SizedBox(width: 6),
                   Obx(() => Text(
                     '${controller.waterPoints.value}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: Colors.orange,
+                      color: context.customColors.warning,
                     ),
                   )),
                 ],
@@ -500,7 +511,6 @@ class _AdBannerSectionState extends State<_AdBannerSection> with LevelPlayBanner
   final GlobalKey<LevelPlayBannerAdViewState> _bannerKey = GlobalKey<LevelPlayBannerAdViewState>();
   final LevelPlayAdSize _adSize = LevelPlayAdSize.BANNER;
   bool _adFailed = false;
-  bool _isAdLoaded = false;
 
   @override
   void initState() {
@@ -639,7 +649,6 @@ class _AdBannerSectionState extends State<_AdBannerSection> with LevelPlayBanner
     debugPrint('Home banner loaded successfully');
     if (mounted) {
       setState(() {
-        _isAdLoaded = true;
         _adFailed = false;
       });
     }
