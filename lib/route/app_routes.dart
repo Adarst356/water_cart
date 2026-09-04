@@ -18,8 +18,8 @@ class AppRoutes {
   static const savedAddress = '/savedAddress';
   static const profile = '/profile';
   static const search = '/search';
-
-
-
-
+  static const orderSummary = '/orderSummary';
+  static const orderSuccess = '/orderSuccess';
+  static const referAndEarn = '/referAndEarn';
+  static const support = '/support';
 }

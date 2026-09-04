@@ -16,6 +16,12 @@ import '../modules/auth/signup/signup_controller.dart';
 import '../modules/dashboard/dashboard_controller.dart';
 import '../modules/dashboard/dashboard_screen.dart';
 import '../modules/dashboard/data/repo/dashboard_repo.dart';
+import '../modules/dashboard/order_summary/order_summary_controller.dart';
+import '../modules/dashboard/order_summary/order_summary_screen.dart';
+import '../modules/dashboard/order_summary/order_success_screen.dart';
+import '../modules/dashboard/orders/details/orders_controller.dart';
+import '../modules/dashboard/refer_and_earn/refer_and_earn_controller.dart';
+import '../modules/dashboard/refer_and_earn/refer_and_earn_screen.dart';
 import '../modules/dashboard/saved_address/saved_address_screen.dart';
 import '../modules/dashboard/subscription/subscriptions_screen.dart';
 import '../modules/dashboard/water_details/water_details_screen.dart';
@@ -24,6 +30,9 @@ import 'app_routes.dart';
 
 /// @Created by akash on 08-12-2025.
 /// Know more about author at https://akash.cloudemy.in
+
+import '../modules/dashboard/support/support_screen.dart';
+import '../modules/dashboard/support/support_screen_controller.dart';
 
 class AppPages {
   AppPages._();
@@ -73,10 +82,10 @@ class AppPages {
       name: AppRoutes.myOrderDetails,
       page: () => MyOrderDetailsScreen(),
       binding: BindingsBuilder(() {
-       //  Get.lazyPut(() => DashboardRepo());
-     /*   Get.lazyPut(() => SubscriptionController(*//*repo: Get.find()*//*));*/
+        Get.lazyPut(() => OrdersController());
       }),
-    ),    GetPage(
+    ),
+    GetPage(
       name: AppRoutes.wallet,
       page: () => WalletPaymentScreen(),
       binding: BindingsBuilder(() {
@@ -104,6 +113,32 @@ class AppPages {
       binding: BindingsBuilder(() {
        //  Get.lazyPut(() => DashboardRepo());
       Get.lazyPut(() => DashboardController(repo: Get.find()));
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.orderSummary,
+      page: () => OrderSummaryScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => SavedAddressController());
+        Get.lazyPut(() => OrderSummaryController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.orderSuccess,
+      page: () => const OrderSuccessScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.referAndEarn,
+      page: () => const ReferAndEarnScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => ReferAndEarnController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.support,
+      page: () => const SupportScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => SupportScreenController());
       }),
     ),
   ];

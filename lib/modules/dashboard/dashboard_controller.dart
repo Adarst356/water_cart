@@ -1,17 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:water_kart/core/services/location_service.dart';
 import 'package:water_kart/modules/dashboard/profile/profile_screen.dart';
 import 'package:water_kart/modules/dashboard/search/search_screen.dart';
 import '../../core/common_controller.dart';
 import '../../core/network/ui_state.dart';
+import '../../core/theme/theme_extensions.dart';
+import '../../core/utils/extensions.dart';
 import 'add_cart/add_cart_screen.dart';
 import 'data/model/add_cart_model.dart';
+import 'data/model/add_flash_sale_model.dart';
 import 'data/model/product_list_model.dart';
 import 'data/repo/dashboard_repo.dart';
 import 'home/home_screen.dart';
@@ -30,6 +31,10 @@ class DashboardController extends GetxController {
   final searchController = TextEditingController();
   final suppliersState = UiState<List<SupplierModel>>.none().obs;
   final cartState = UiState<List<CartModel>>.none().obs;
+  final activeFlashSale = Rxn<FlashSale>();
+  final flashSaleRemaining = '00:00:00'.obs;
+  Timer? _flashSaleTimer;
+
   final supabase = Supabase.instance.client;
   final couponController = TextEditingController();
   final appliedCoupon = Rxn<Map<String, dynamic>>();
@@ -37,8 +42,6 @@ class DashboardController extends GetxController {
   final location = 'Select Location'.obs;
   final availableCoupons = <Map<String, dynamic>>[].obs;
   final filteredCoupons = <Map<String, dynamic>>[].obs;
-  StreamSubscription<Position>? _positionStream;
-  static const _channel = MethodChannel('com.solution.water_kart/geocoder');
   final pages = [
     const HomeScreen(),
     const SearchScreen(),
@@ -60,29 +63,77 @@ class DashboardController extends GetxController {
     '20L Cans',
   ];
 
+  // --- Unique Feature: Hydration Tracker ---
+  final dailyGoal = 4000.obs; // in ml
+  final consumedWater = 1200.obs; // in ml
+  final waterPoints = 450.obs; // Loyalty points
+
+  final List<String> hydrationFacts = [
+    "Water increases your energy and relieves fatigue.",
+    "Drinking water helps you lose weight.",
+    "Water flushes out toxins from your body.",
+    "Proper hydration improves skin complexion.",
+    "Water boosts your immune system.",
+    "Hydration prevents headaches and cramps.",
+  ];
+  final currentFactIndex = 0.obs;
+  
+  void nextFact() {
+    currentFactIndex.value = (currentFactIndex.value + 1) % hydrationFacts.length;
+  }
+  
+  void logWater(int amountMl) {
+    consumedWater.value += amountMl;
+    if (consumedWater.value > dailyGoal.value) {
+      Get.snackbar(
+        "Goal Reached! 🥳",
+        "Great job! You have exceeded your daily hydration goal.",
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.blue.withOpacity(0.9),
+        colorText: Colors.white,
+      );
+    }
+  }
+
   void changeTab(int index) {
     selectedIndex.value = index;
+    update();
   }
 
   @override
   void onReady() {
-    // TODO: implement onReady
     super.onReady();
     final user = CommonController.to.userData.value;
     userName.value = user?.name ?? '';
     mobileNumber.value = user?.mobile ?? '';
-    print("User Name => ${user?.name}");
-    print("User Mobile => ${user?.mobile}");
+    
     loadSuppliers();
     loadCart();
     loadAvailableCoupons();
-    getCurrentLocation();
+    loadFlashSale();
+    
+    // Initialize location fetching
+    LocationService.to.initLocation();
+    
+    // Set initial location if already available
+    if (LocationService.to.currentLocation.value != null) {
+      final loc = LocationService.to.currentLocation.value!;
+      location.value = loc.shortAddress.isNotEmpty ? loc.shortAddress : "Location Found";
+    }
+
+    // Listen for future location updates
+    ever(LocationService.to.currentLocation, (loc) {
+      if (loc != null) {
+        location.value = loc.shortAddress.isNotEmpty ? loc.shortAddress : "Location Found";
+      }
+    });
+
     couponController.addListener(() {
       filterCoupons(couponController.text);
     });
+    
     userName.value = CommonController.to.userData.value?.name ?? '';
-    userName.value = CommonController.to.userData.value?.mobile ?? '';
-    print("FULL USER => ${user?.toJson()}");
+    mobileNumber.value = CommonController.to.userData.value?.mobile ?? '';
   }
   void updateDeliveryAddress({
     required String address,
@@ -115,14 +166,14 @@ class DashboardController extends GetxController {
     }
   }
 
-  Future<void> loadCart() async {
-    cartState.value = UiState.loading();
+  Future<void> loadCart({bool silent = false}) async {
+    if (!silent) cartState.value = UiState.loading();
 
     try {
       final result = await repo.getCartItems();
       cartState.value = UiState.success(result);
     } catch (e) {
-      cartState.value = UiState.error(e.toString());
+      if (!silent) cartState.value = UiState.error(e.toString());
     }
   }
 
@@ -142,16 +193,22 @@ class DashboardController extends GetxController {
       Get.snackbar(
         "Success",
         "Added to Cart",
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+        backgroundColor: Get.context?.customColors.success ?? Colors.green,
+        colorText: Get.context?.customColors.onSuccess ?? Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(16),
       );
+
+      changeTab(2); // Auto switch to Cart tab
     } catch (e) {
-      cartState.value = UiState.error(e.toString());
+      // If we failed, let's refresh to be sure
+      loadCart(silent: true);
 
       Get.snackbar(
         "Error",
         e.toString(),
-        backgroundColor: Colors.red,
+        backgroundColor: Get.context?.colorScheme.error ?? Colors.red,
+        colorText: Get.context?.colorScheme.onError ?? Colors.white,
       );
     }
   }
@@ -165,12 +222,12 @@ class DashboardController extends GetxController {
       );
 
       final updated = current
-          .where((e) => e.id != id)   // <-- productId nahi
+          .where((e) => e.id != id)
           .toList();
 
       cartState.value = UiState.success(updated);
     } catch (e) {
-      cartState.value = UiState.error(e.toString());
+      loadCart(silent: true);
     }
   }
 
@@ -179,11 +236,33 @@ class DashboardController extends GetxController {
       await removeFromCart(id);
       return;
     }
+    
+    // Optimistic update
+    final current = cartState.value.maybeWhen(
+      success: (data) => data,
+      orElse: () => <CartModel>[],
+    );
+    
+    final updatedList = current.map((e) {
+      if (e.id == id) return e.copyWith(quantity: newQuantity);
+      return e;
+    }).toList();
+    
+    cartState.value = UiState.success(updatedList);
+
     try {
       await repo.updateCartQuantity(id, newQuantity);
-      await loadCart();
+      // Sync with server silently
+      await loadCart(silent: true);
     } catch (e) {
-      Get.snackbar("Error", e.toString(), backgroundColor: Colors.red);
+      // Revert on error
+      loadCart(silent: true);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: Get.context?.colorScheme.error ?? Colors.red,
+        colorText: Get.context?.colorScheme.onError ?? Colors.white,
+      );
     }
   }
 
@@ -291,87 +370,6 @@ class DashboardController extends GetxController {
 
 
 
-  Future<void> getCurrentLocation() async {
-    try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-
-      if (!serviceEnabled) {
-        location.value = "Location Off";
-        return;
-      }
-      LocationPermission permission = await Geolocator.checkPermission();
-
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        location.value = "Permission Denied";
-        return;
-      }
-      final position = await Geolocator.getCurrentPosition();
-      await _updateLocationFromPosition(position);
-      _positionStream?.cancel();
-      _positionStream = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 50, // 50 meter move hone par hi naya update aayega
-        ),
-      ).listen((pos) async {
-        await _updateLocationFromPosition(pos);
-      });
-    } catch (e) {
-      location.value = "Location Error";
-      debugPrint("Location Error: $e");
-    }
-  }
-
-  Future<void> _updateLocationFromPosition(Position position) async {
-    try {
-      final result = await _channel.invokeMethod<Map>('getNativeAddress', {
-        "lat": position.latitude,
-        "lng": position.longitude,
-      });
-
-      if (result != null) {
-        final name = (result["name"] as String?) ?? '';
-        final subLocality = (result["subLocality"] as String?) ?? '';
-        final locality = (result["locality"] as String?) ?? '';
-
-        final parts = <String>[];
-        if (name.isNotEmpty && name != result["street"]) parts.add(name);
-        if (subLocality.isNotEmpty) parts.add(subLocality);
-        if (locality.isNotEmpty) parts.add(locality);
-
-        location.value = parts.isNotEmpty ? parts.join(', ') : "Location Found";
-      }
-    } on PlatformException catch (e) {
-      debugPrint("Native geocode error: ${e.message}, falling back");
-      await _fallbackGeocode(position);
-    } on MissingPluginException catch (e) {
-      debugPrint("MethodChannel not registered: $e");
-      await _fallbackGeocode(position);
-    } catch (e) {
-      debugPrint("Reverse geocode error: $e");
-      await _fallbackGeocode(position);
-    }
-  }
-
-  Future<void> _fallbackGeocode(Position position) async {
-    try {
-      final placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-      if (placemarks.isNotEmpty) {
-        final place = placemarks.first;
-        location.value = "${place.subLocality ?? ''}, ${place.locality ?? ''}";
-      }
-    } catch (e) {
-      debugPrint("Fallback geocode error: $e");
-      location.value = "Location Error";
-    }
-  }
 
   Future<void> loadAvailableCoupons() async {
     try {
@@ -391,9 +389,40 @@ class DashboardController extends GetxController {
         .toList();
   }
 
+  Future<void> loadFlashSale() async {
+    try {
+      final sale = await repo.getActiveFlashSale();
+      activeFlashSale.value = sale;
+      if (sale != null) {
+        _startFlashSaleTimer(sale.endAt);
+      }
+    } catch (e) {
+      debugPrint("Error loading flash sale: $e");
+    }
+  }
+
+  void _startFlashSaleTimer(DateTime endTime) {
+    _flashSaleTimer?.cancel();
+    _flashSaleTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final now = DateTime.now();
+      final difference = endTime.difference(now);
+
+      if (difference.isNegative) {
+        timer.cancel();
+        activeFlashSale.value = null;
+        flashSaleRemaining.value = "00:00:00";
+      } else {
+        String hours = difference.inHours.toString().padLeft(2, '0');
+        String minutes = (difference.inMinutes % 60).toString().padLeft(2, '0');
+        String seconds = (difference.inSeconds % 60).toString().padLeft(2, '0');
+        flashSaleRemaining.value = "$hours:$minutes:$seconds";
+      }
+    });
+  }
+
   @override
   void onClose() {
-    _positionStream?.cancel();
+    _flashSaleTimer?.cancel();
     super.onClose();
   }
 }

@@ -6,7 +6,13 @@ import '../models/save_address_model.dart';
 class AddressRepo {
   final _db = Supabase.instance.client;
 
-  String get _userId => _db.auth.currentUser!.id;
+  String get _userId {
+    final id = _db.auth.currentUser?.id;
+    if (id == null) {
+      throw Exception("User Session Expired. Please login again.");
+    }
+    return id;
+  }
 
   /// Common network check
   Future<void> _checkInternet() async {
@@ -46,10 +52,15 @@ class AddressRepo {
   Future<void> updateAddress(AddressModel address) async {
     await _checkInternet();
 
+    final addressId = address.id;
+    if (addressId == null) {
+      throw Exception("Cannot update address without an ID");
+    }
+
     await _db
         .from('addresses')
         .update(address.toUpdateJson())
-        .eq('id', address.id!)
+        .eq('id', addressId)
         .eq('user_id', _userId);
   }
 

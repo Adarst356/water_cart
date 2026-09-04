@@ -33,20 +33,14 @@ class RoundedButton extends StatelessWidget {
       width: width,
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
-        style: ButtonStyle(
-          backgroundColor: WidgetStatePropertyAll(
-            backgroundColor ?? context.colorScheme.primaryContainer,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: backgroundColor ?? context.colorScheme.primary,
+          foregroundColor: foregroundColor ?? context.colorScheme.onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius ?? 12),
           ),
-          foregroundColor: WidgetStatePropertyAll(
-            foregroundColor ?? context.colorScheme.onPrimaryContainer,
-          ),
-          shape: radius == null
-              ? null
-              : WidgetStatePropertyAll(
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(radius!),
-                  ),
-                ),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+          elevation: 0,
         ),
         child: isLoading
             ? CircularProgressIndicator(
@@ -54,7 +48,13 @@ class RoundedButton extends StatelessWidget {
                     foregroundColor ?? context.colorScheme.onPrimaryContainer,
                 constraints: BoxConstraints(minHeight: 22, minWidth: 22),
               )
-            : Text(text),
+            : Text(
+                text,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
       ),
     );
   }

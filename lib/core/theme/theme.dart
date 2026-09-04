@@ -2,6 +2,7 @@
 import "package:flutter/material.dart";
 
 import "../utils/extensions.dart";
+import "theme_extensions.dart";
 
 class MaterialTheme {
   final TextTheme textTheme;
@@ -31,7 +32,6 @@ class MaterialTheme {
         onErrorContainer: Color(0xff93000a),
         surface: Color(0xFFF5F7FA),
         onSurface: Color(0xff191c21),
-        onSurfaceVariant: Color(0xff424751),
         outline: Color(0xff737783),
         outlineVariant: Color(0xffc3c6d3),
         shadow: Color(0xff000000),
@@ -58,10 +58,11 @@ class MaterialTheme {
         surfaceContainerHigh: Color(0xffe7e7ef),
         surfaceContainerHighest: Color(0xffe2e2e9),
       ),
+      CustomColors.light,
     );
   }
 
-/*  ThemeData dark() {
+  ThemeData dark() {
     return theme(
       const ColorScheme(
         brightness: Brightness.dark,
@@ -84,7 +85,6 @@ class MaterialTheme {
         onErrorContainer: Color(0xffffdad6),
         surface: Color(0xff111318),
         onSurface: Color(0xffe2e2e9),
-        onSurfaceVariant: Color(0xffc3c6d3),
         outline: Color(0xff8d909d),
         outlineVariant: Color(0xff424751),
         shadow: Color(0xff000000),
@@ -111,10 +111,11 @@ class MaterialTheme {
         surfaceContainerHigh: Color(0xff282a2f),
         surfaceContainerHighest: Color(0xff33353a),
       ),
+      CustomColors.dark,
     );
-  }*/
+  }
 
-  ThemeData theme(ColorScheme colorScheme) => ThemeData(
+  ThemeData theme(ColorScheme colorScheme, CustomColors customColors) => ThemeData(
     useMaterial3: true,
     brightness: colorScheme.brightness,
     colorScheme: colorScheme,
@@ -122,8 +123,70 @@ class MaterialTheme {
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     ),
-    scaffoldBackgroundColor: colorScheme.background,
+    scaffoldBackgroundColor: colorScheme.surface,
     canvasColor: colorScheme.surface,
+    extensions: [customColors],
+    appBarTheme: AppBarTheme(
+      backgroundColor: colorScheme.surface,
+      foregroundColor: colorScheme.onSurface,
+      elevation: 0,
+      centerTitle: true,
+      iconTheme: IconThemeData(color: colorScheme.onSurface),
+      titleTextStyle: textTheme.titleLarge?.copyWith(
+        color: colorScheme.onSurface,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: colorScheme.surfaceContainerLowest,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withOpacityX(0.5),
+          width: 1,
+        ),
+      ),
+    ),
+    dividerTheme: DividerThemeData(
+      color: colorScheme.outlineVariant.withOpacityX(0.5),
+      thickness: 1,
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: colorScheme.surfaceContainerLowest,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colorScheme.outlineVariant.withOpacityX(0.5)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colorScheme.outlineVariant.withOpacityX(0.5)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    ),
   );
 }
 

@@ -1,0 +1,33 @@
+# Tasks: Responsive & Adaptive UI Refactor
+
+- [x] **Core Utilities & Theme**
+    - [x] Add responsive helpers to `extensions.dart`
+    - [x] Refine `theme.dart` and `theme_colors.dart` for accessibility
+    - [x] Audit `spacing.dart` for flexibility
+- [x] **Core Widgets**
+    - [x] Refactor `ReusableBottomNav` for adaptiveness
+    - [x] Refactor `LocationWrapper` for resilience to large fonts
+- [x] **Onboarding Screen**
+    - [x] Implement responsive layout (Landscape/Tablet support)
+    - [x] Fix potential text overflows with large font scales
+- [x] **Auth Screens (Login/Signup)**
+    - [x] Implement adaptive form layouts (centered on wide screens)
+    - [x] Fix keyboard-related overflows and padding
+- [x] **Dashboard & Home Screen**
+    - [x] Adaptive Top Bar (Location & Icons)
+    - [x] Responsive Carousel (Aspect Ratio management)
+    - [x] Grid layout for Supplier Cards on tablets/landscape
+    - [x] Added Navigation Rail for Tablet/Landscape
+- [x] **Water Details Screen**
+    - [x] Two-column layout for large screens (Image | Details)
+    - [x] Dynamic image sizing and aspect ratio
+    - [x] Responsive bottom bar and quantity selector
+- [x] **Cart & Wallet Screens**
+    - [x] Adaptive list items and payment cards
+    - [x] Support for large text in summaries
+- [x] **Subscriptions Screen**
+    - [x] Refactor plan cards and preferences for responsiveness
+- [x] **Final Verification**
+    - [x] Test on multiple screen sizes (Small Phone to Tablet)
+    - [x] Test with maximum font scaling (2.0x)
+    - [x] Verify orientation changes (Portrait/Landscape)

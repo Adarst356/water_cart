@@ -45,4 +45,10 @@ flutter {
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+
+    // Unity LevelPlay Mediation Adapters
+    // These are needed for the mediation to actually find ads from other networks
+    implementation("com.ironsource.adapters:unityadsadapter:4.3.36")
+    implementation("com.ironsource.adapters:admobadapter:4.3.46")
+
 }

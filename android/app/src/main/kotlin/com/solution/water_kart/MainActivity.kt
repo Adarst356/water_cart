@@ -11,8 +11,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.Locale
 
+/**
+ * MainActivity with Native Geocoder implementation.
+ * Optimized for performance and error handling.
+ */
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.solution.water_kart/geocoder"
 
@@ -30,22 +35,36 @@ class MainActivity : FlutterActivity() {
                             val geocoder = Geocoder(this@MainActivity, Locale.getDefault())
 
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                geocoder.getFromLocation(lat, lng, 1) { addresses ->
-                                    sendAddressToFlutter(addresses, result)
-                                }
+                                geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
+                                    override fun onGeocode(addresses: MutableList<Address>) {
+                                        sendAddressToFlutter(addresses, result)
+                                    }
+
+                                    override fun onError(errorMessage: String?) {
+                                        runOnUiThread {
+                                            result.error("GEO_ERROR", errorMessage ?: "Unknown geocoder error", null)
+                                        }
+                                    }
+                                })
                             } else {
-                                @Suppress("DEPRECATION")
-                                val addresses = geocoder.getFromLocation(lat, lng, 1)
-                                sendAddressToFlutter(addresses, result)
+                                try {
+                                    @Suppress("DEPRECATION")
+                                    val addresses = geocoder.getFromLocation(lat, lng, 1)
+                                    sendAddressToFlutter(addresses, result)
+                                } catch (e: IOException) {
+                                    withContext(Dispatchers.Main) {
+                                        result.error("IO_ERROR", "Network unavailable or geocoder service failed", e.message)
+                                    }
+                                }
                             }
                         } catch (e: Exception) {
                             withContext(Dispatchers.Main) {
-                                result.error("GEO_ERROR", e.message, null)
+                                result.error("GEO_ERROR", "Unexpected error: ${e.message}", null)
                             }
                         }
                     }
                 } else {
-                    result.error("INVALID_ARGS", "Lat and Lng are required", null)
+                    result.error("INVALID_ARGS", "Latitude and Longitude are required", null)
                 }
             } else {
                 result.notImplemented()
@@ -76,7 +95,7 @@ class MainActivity : FlutterActivity() {
                 )
                 result.success(responseMap)
             } else {
-                result.error("NOT_FOUND", "Address not found", null)
+                result.error("NOT_FOUND", "No address found for these coordinates", null)
             }
         }
     }

@@ -1,97 +1,103 @@
-/// @Created by Adarsh Tiwari on 6/18/2026
-/// @Created by Adarsh Tiwari on 6/18/2026
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
-class MyOrderDetailsScreen extends StatelessWidget {
+import '../../../../core/theme/theme_extensions.dart';
+import '../../../../core/utils/extensions.dart';
+import '../data/models/order_model.dart';
+import 'orders_controller.dart';
+
+class MyOrderDetailsScreen extends GetView<OrdersController> {
   const MyOrderDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF7F9FC),
+      backgroundColor: context.colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colorScheme.surfaceContainerLowest,
         elevation: 0,
         centerTitle: true,
-        leading: const BackButton(color: Colors.black),
-        title: const Text(
+        leading: BackButton(color: context.colorScheme.onSurface),
+        title: Text(
           "My Orders",
           style: TextStyle(
-            color: Color(0xff1565C0),
+            color: context.colorScheme.primary,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          /// 1. Active/Current Order
-          _buildOrderCard(
-            orderId: "WK-98432",
-            date: "18 June, 2026",
-            status: "Out for Delivery",
-            statusColor: Colors.blue.shade700,
-            statusBg: Colors.blue.shade50,
-            productName: "20L Drinking Water Can",
-            quantity: 2,
-            totalPrice: "₹160",
-            isActionable: true,
-          ),
+      body: SafeArea(
+        child: Obx(() {
+          if (controller.isLoading.value) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-          const SizedBox(height: 14),
+          if (controller.orders.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.inventory_2_outlined, size: 64, color: context.colorScheme.outlineVariant),
+                  const SizedBox(height: 16),
+                  Text(
+                    "No orders yet",
+                    style: context.textStyle.titleMedium?.copyWith(color: context.colorScheme.outline),
+                  ),
+                ],
+              ),
+            );
+          }
 
-          /// 2. Past Order (Delivered)
-          _buildOrderCard(
-            orderId: "WK-97120",
-            date: "15 June, 2026",
-            status: "Delivered",
-            statusColor: Colors.green.shade700,
-            statusBg: Colors.green.shade50,
-            productName: "20L Drinking Water Can",
-            quantity: 2,
-            totalPrice: "₹160",
-            isActionable: false,
-          ),
-
-          const SizedBox(height: 14),
-
-          /// 3. Past Order 2 (Delivered)
-          _buildOrderCard(
-            orderId: "WK-95681",
-            date: "11 June, 2026",
-            status: "Delivered",
-            statusColor: Colors.green.shade700,
-            statusBg: Colors.green.shade50,
-            productName: "20L Drinking Water Can",
-            quantity: 1,
-            totalPrice: "₹80",
-            isActionable: false,
-          ),
-        ],
+          return RefreshIndicator(
+            onRefresh: controller.fetchOrders,
+            child: ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: controller.orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 14),
+              itemBuilder: (context, index) {
+                final order = controller.orders[index];
+                return _buildOrderCard(context, order);
+              },
+            ),
+          );
+        }),
       ),
     );
   }
 
-  /// Responsive Order Card Component (No Overflow)
-  Widget _buildOrderCard({
-    required String orderId,
-    required String date,
-    required String status,
-    required Color statusColor,
-    required Color statusBg,
-    required String productName,
-    required int quantity,
-    required String totalPrice,
-    required bool isActionable,
-  }) {
+  Widget _buildOrderCard(BuildContext context, OrderModel order) {
+    Color statusColor;
+    Color statusBg;
+    switch (order.orderStatus.toLowerCase()) {
+      case 'delivered':
+        statusColor = context.customColors.success;
+        statusBg = context.customColors.success.withOpacityX(0.1);
+        break;
+      case 'cancelled':
+        statusColor = context.colorScheme.error;
+        statusBg = context.colorScheme.error.withOpacityX(0.1);
+        break;
+      case 'out_for_delivery':
+        statusColor = context.customColors.info;
+        statusBg = context.customColors.info.withOpacityX(0.1);
+        break;
+      default:
+        statusColor = context.colorScheme.primary;
+        statusBg = context.colorScheme.primary.withOpacityX(0.1);
+    }
+
+    final dateStr = DateFormat('dd MMM, yyyy').format(order.createdAt);
+    final isActionable = order.orderStatus == 'pending' || order.orderStatus == 'out_for_delivery';
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.03),
+            color: context.colorScheme.shadow.withOpacityX(0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           )
@@ -104,23 +110,25 @@ class MyOrderDetailsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Order ID: #$orderId",
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Order ID: #${order.id.substring(0, 8).toUpperCase()}",
+                      style: context.textStyle.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    date,
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      dateStr,
+                      style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.outline),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
@@ -128,10 +136,10 @@ class MyOrderDetailsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Text(
-                  status,
+                  order.orderStatus.toUpperCase(),
                   style: TextStyle(
                     color: statusColor,
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -150,12 +158,12 @@ class MyOrderDetailsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xffE3F2FD),
+                  color: context.colorScheme.primary.withOpacityX(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
-                  Icons.inventory_2_outlined,
-                  color: Color(0xff1565C0),
+                child: Icon(
+                  order.isSubscription ? Icons.repeat_rounded : Icons.inventory_2_outlined,
+                  color: context.colorScheme.primary,
                   size: 24,
                 ),
               ),
@@ -165,29 +173,27 @@ class MyOrderDetailsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      productName,
-                      style: const TextStyle(
+                      order.waterName,
+                      style: context.textStyle.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      "Qty: $quantity ${quantity > 1 ? 'Cans' : 'Can'}",
-                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                      "Qty: ${order.quantity} ${order.quantity > 1 ? 'Cans' : 'Can'}${order.isSubscription ? ' (${order.subscriptionFrequency})' : ''}",
+                      style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.outline),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               Text(
-                totalPrice,
-                style: const TextStyle(
-                  color: Color(0xff1565C0),
+                "₹${order.grandTotal.round()}",
+                style: context.textStyle.titleMedium?.copyWith(
+                  color: context.colorScheme.primary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 16,
                 ),
               ),
             ],
@@ -202,15 +208,15 @@ class MyOrderDetailsScreen extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () {},
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xff1565C0)),
+                      side: BorderSide(color: context.colorScheme.primary),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    child: const Text(
+                    child: Text(
                       "Cancel Order",
-                      style: TextStyle(color: Color(0xff1565C0), fontSize: 13),
+                      style: TextStyle(color: context.colorScheme.primary, fontSize: 13),
                     ),
                   ),
                 ),
@@ -219,7 +225,8 @@ class MyOrderDetailsScreen extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff1565C0),
+                      backgroundColor: context.colorScheme.primary,
+                      foregroundColor: context.colorScheme.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -228,7 +235,7 @@ class MyOrderDetailsScreen extends StatelessWidget {
                     ),
                     child: const Text(
                       "Track Delivery",
-                      style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -240,13 +247,13 @@ class MyOrderDetailsScreen extends StatelessWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () {},
-                icon: const Icon(Icons.refresh, size: 16, color: Colors.black54),
-                label: const Text(
+                icon: Icon(Icons.refresh, size: 16, color: context.colorScheme.outline),
+                label: Text(
                   "Buy Again / Reorder",
-                  style: TextStyle(color: Colors.black45, fontSize: 13),
+                  style: TextStyle(color: context.colorScheme.outline, fontSize: 13),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.grey.shade300),
+                  side: BorderSide(color: context.colorScheme.outlineVariant),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

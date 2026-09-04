@@ -7,6 +7,8 @@ import 'package:water_kart/core/widgets/loader.dart';
 import 'package:water_kart/core/widgets/search_text_field.dart';
 import 'package:water_kart/route/app_routes.dart';
 import '../../../core/network/ui_state.dart';
+import '../../../core/theme/theme_extensions.dart';
+import '../../../core/widgets/ad_mob_native.dart';
 import '../../../core/widgets/image_widget.dart';
 import '../../../core/widgets/loction_wrapper.dart';
 import '../dashboard_controller.dart';
@@ -64,11 +66,20 @@ class SearchScreen extends GetView<DashboardController> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.all(16),
-                          itemCount: data.length,
-                          separatorBuilder: (_, _) =>
+                          itemCount: data.length + (data.length ~/ 3), // Add space for ads
+                          separatorBuilder: (_, __) =>
                           const SizedBox(height: 12),
                           itemBuilder: (_, index) {
-                            final item = data[index];
+                            // Show Ad every 3 items
+                            if (index > 0 && index % 3 == 0) {
+                              return const AdMobNative();
+                            }
+                            
+                            // Adjust index for data
+                            final itemIndex = index - (index ~/ 3);
+                            if (itemIndex >= data.length) return const SizedBox();
+
+                            final item = data[itemIndex];
                             return SupplierCard(
                               supplier: item,
                               onTap: () {
@@ -103,14 +114,16 @@ Widget _resultsHeader(BuildContext context,{
       padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
       child: Row(
         children: [
-          Text(
-            '$count Suppliers Found Nearby',
-            style: textTheme.titleSmall?.copyWith(
-              fontSize: 15,
-              color: cs.onSurface,
+          Expanded(
+            child: Text(
+              '$count Suppliers Found Nearby',
+              style: textTheme.titleSmall?.copyWith(
+                fontSize: 15,
+                color: cs.onSurface,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 16),
           GestureDetector(
             onTap: () {},
             child: Row(
@@ -157,7 +170,7 @@ class SupplierCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colorScheme.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -179,6 +192,8 @@ class SupplierCard extends StatelessWidget {
                 children: [
                   Text(
                     supplier.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                     ),
@@ -190,19 +205,22 @@ class SupplierCard extends StatelessWidget {
                     supplier.address,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
                   ),
 
                   const SizedBox(height: 6),
 
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.star,
                         size: 14,
-                        color: Colors.orange,
+                        color: context.customColors.warning,
                       ),
+                      const SizedBox(width: 4),
                       Text(
                         supplier.rating.toString(),
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ],
                   ),

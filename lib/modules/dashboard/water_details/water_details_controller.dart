@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:water_kart/core/common_controller.dart';
 
 import '../../../core/network/ui_state.dart';
+import '../../../core/theme/theme_extensions.dart';
+import '../../../core/utils/extensions.dart';
 import '../dashboard_controller.dart';
 import '../data/model/add_cart_model.dart';
 import '../data/model/product_list_model.dart';
@@ -30,6 +32,18 @@ class WaterDetailsController extends GetxController {
     supplierId = Get.arguments as int;
 
     getSupplierDetails();
+    _checkIfInCart();
+  }
+
+  void _checkIfInCart() {
+    final dashboard = Get.find<DashboardController>();
+    dashboard.cartState.value.whenOrNull(
+      success: (items) {
+        if (items.any((item) => item.productId == supplierId.toString())) {
+          addedProductIds.add(supplierId.toString());
+        }
+      },
+    );
   }
   int calculateDiscount(
       double price,
@@ -74,18 +88,27 @@ class WaterDetailsController extends GetxController {
       addedProductIds.add(item.productId.toString());
       final dashboard = Get.find<DashboardController>();
       await dashboard.loadCart();
+      
       Get.snackbar(
         "Success",
         "Added to Cart",
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+        backgroundColor: Get.context?.customColors.success ?? Colors.green,
+        colorText: Get.context?.customColors.onSuccess ?? Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(16),
       );
+
+      // Navigate to Cart tab
+      dashboard.changeTab(2);
+      Get.back(); // Back to Dashboard from WaterDetails
     } catch (e) {
       Get.snackbar(
         "Error",
         e.toString(),
-        backgroundColor: Colors.red,
+        backgroundColor: Get.context?.colorScheme.error ?? Colors.red,
+        colorText: Get.context?.colorScheme.onError ?? Colors.white,
       );
     }
+    debugPrint(cartItems.toString());
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/theme_extensions.dart';
 import 'data/model/subscription_model.dart';
 import 'data/model/subscription_plan_model.dart';
 
@@ -128,8 +129,8 @@ class SubscriptionController extends GetxController {
       Get.snackbar(
         '🎉 Subscribed!',
         'Your ${plan.title} plan is now active.',
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
+        backgroundColor: Get.context?.customColors.success ?? Colors.green,
+        colorText: Get.context?.customColors.onSuccess ?? Colors.white,
         duration: const Duration(seconds: 3),
       );
 
