@@ -46,6 +46,15 @@ class StorageManager {
 
   static const onboardingDone = 'onboarding_done';
   static const savedEmailsKey = 'saved_emails';
+  static const themeModeKey = 'theme_mode';
+
+  static String getThemeMode() {
+    return storage.read(themeModeKey) ?? 'system';
+  }
+
+  static void setThemeMode(String mode) {
+    storage.write(themeModeKey, mode);
+  }
 
   static const _secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),

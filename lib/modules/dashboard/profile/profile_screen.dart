@@ -66,6 +66,20 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _buildSectionCard(
               context,
+              title: 'Preferences',
+              items: [
+                TileData(
+                  icon: Icons.brightness_6_rounded,
+                  iconColor: context.colorScheme.tertiary,
+                  label: 'App Theme (God Mode)',
+                  subtitle: 'Switch between Light, Dark, or System',
+                  onTap: () => _showThemeBottomSheet(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _buildSectionCard(
+              context,
               title: 'Services & Support',
               items: [
                 TileData(
@@ -776,6 +790,153 @@ class ProfileScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           backgroundColor: const Color(0xFFFFF5F5),
+        ),
+      ),
+    );
+  }
+
+  void _showThemeBottomSheet(BuildContext context) {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: context.colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Choose App Theme',
+              style: context.textStyle.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Select how Water Kart looks to you',
+              style: context.textStyle.bodySmall?.copyWith(color: context.colorScheme.outline),
+            ),
+            const SizedBox(height: 20),
+            Obx(() {
+              final currentMode = CommonController.to.themeMode.value;
+              return Column(
+                children: [
+                  _themeOptionTile(
+                    context,
+                    title: 'Light Mode',
+                    subtitle: 'Clean and bright aesthetic',
+                    icon: Icons.light_mode_rounded,
+                    isSelected: currentMode == ThemeMode.light,
+                    onTap: () {
+                      CommonController.to.changeThemeMode(ThemeMode.light);
+                      Get.back();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _themeOptionTile(
+                    context,
+                    title: 'Dark Mode',
+                    subtitle: 'Easy on the eyes in the dark',
+                    icon: Icons.dark_mode_rounded,
+                    isSelected: currentMode == ThemeMode.dark,
+                    onTap: () {
+                      CommonController.to.changeThemeMode(ThemeMode.dark);
+                      Get.back();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _themeOptionTile(
+                    context,
+                    title: 'System Default',
+                    subtitle: 'Follows your device settings automatically',
+                    icon: Icons.brightness_auto_rounded,
+                    isSelected: currentMode == ThemeMode.system,
+                    onTap: () {
+                      CommonController.to.changeThemeMode(ThemeMode.system);
+                      Get.back();
+                    },
+                  ),
+                ],
+              );
+            }),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
+    );
+  }
+
+  Widget _themeOptionTile(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected 
+              ? context.colorScheme.primary.withOpacityX(0.1) 
+              : context.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected 
+                ? context.colorScheme.primary 
+                : context.colorScheme.outlineVariant.withOpacityX(0.4),
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon, 
+              color: isSelected ? context.colorScheme.primary : context.colorScheme.outline,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                      color: isSelected ? context.colorScheme.primary : context.colorScheme.onSurface,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: context.colorScheme.outline,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Icon(
+                Icons.check_circle_rounded,
+                color: context.colorScheme.primary,
+              ),
+          ],
         ),
       ),
     );

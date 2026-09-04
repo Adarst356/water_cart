@@ -1,5 +1,6 @@
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/models/user_model.dart';
@@ -18,12 +19,35 @@ class CommonController extends GetxController {
 
   final activeSubscription = Rxn<Map<String, dynamic>>();
   final isLoadingSubscription = false.obs;
+  final themeMode = ThemeMode.system.obs;
 
   @override
   void onInit() {
     super.onInit();
+    loadThemeMode();
     loadProfile();
     fetchActiveSubscription();
+  }
+
+  void loadThemeMode() {
+    final modeStr = StorageManager.getThemeMode();
+    if (modeStr == 'light') {
+      themeMode.value = ThemeMode.light;
+    } else if (modeStr == 'dark') {
+      themeMode.value = ThemeMode.dark;
+    } else {
+      themeMode.value = ThemeMode.system;
+    }
+    Get.changeThemeMode(themeMode.value);
+  }
+
+  void changeThemeMode(ThemeMode mode) {
+    themeMode.value = mode;
+    String modeStr = 'system';
+    if (mode == ThemeMode.light) modeStr = 'light';
+    if (mode == ThemeMode.dark) modeStr = 'dark';
+    StorageManager.setThemeMode(modeStr);
+    Get.changeThemeMode(mode);
   }
 
   void clearData({required bool showLogin}) {

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get/get.dart';
-import 'package:unity_levelplay_mediation/unity_levelplay_mediation.dart';
 import 'package:water_kart/core/network/ui_state.dart';
 import 'package:water_kart/core/widgets/error_text_widget.dart';
 import 'package:water_kart/core/widgets/loader.dart';
 import 'package:water_kart/route/app_routes.dart';
-import '../../../AdsService.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/services/ad_mob_service.dart';
@@ -58,6 +56,13 @@ class HomeScreen extends GetView<DashboardController> {
                 ),
               ),
             ),
+
+            // Smart Greeting Banner
+            SliverToBoxAdapter(
+              child: _SmartGreetingBanner(),
+            ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
             // Banners
             SliverToBoxAdapter(
@@ -510,6 +515,63 @@ Widget categoryChips(BuildContext context, {
       },
     ),
   );
+}
+
+class _SmartGreetingBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final hour = DateTime.now().hour;
+    String greeting = 'Good Morning ☀️';
+    String tip = 'Start your day with a glass of purified water.';
+    if (hour >= 12 && hour < 17) {
+      greeting = 'Good Afternoon 🌤️';
+      if (hour > 14) tip = 'Hot afternoon? Keep yourself hydrated with chilled water.';
+    } else if (hour >= 17) {
+      greeting = 'Good Evening 🌙';
+      if (hour > 20) tip = 'Wind down with a refreshing glass of water before bed.';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: context.colorScheme.primary.withOpacityX(0.15)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: context.colorScheme.primary.withOpacityX(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.wb_sunny_rounded, color: context.colorScheme.primary, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    greeting,
+                    style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tip,
+                    style: context.textStyle.bodySmall?.copyWith(color: context.colorScheme.outline),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ConsumptionCalculator extends StatefulWidget {
