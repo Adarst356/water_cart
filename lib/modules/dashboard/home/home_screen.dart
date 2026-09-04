@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:get/get.dart';
 import 'package:unity_levelplay_mediation/unity_levelplay_mediation.dart';
@@ -408,9 +409,8 @@ class HomeScreen extends GetView<DashboardController> {
                   const SizedBox(width: 6),
                   Obx(() => Text(
                     '${controller.waterPoints.value}',
-                    style: TextStyle(
+                    style: context.textStyle.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
                       color: context.customColors.warning,
                     ),
                   )),
@@ -418,7 +418,23 @@ class HomeScreen extends GetView<DashboardController> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => Get.toNamed(AppRoutes.support),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: context.colorScheme.primary.withOpacityX(0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.headset_mic_rounded,
+                size: 22,
+                color: context.colorScheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -484,8 +500,7 @@ Widget categoryChips(BuildContext context, {
             ),
             child: Text(
               categories[index],
-              style: TextStyle(
-                fontSize: 13,
+              style: context.textStyle.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: active ? context.colorScheme.onPrimary : context.colorScheme.onSurfaceVariant,
               ),
@@ -495,164 +510,6 @@ Widget categoryChips(BuildContext context, {
       },
     ),
   );
-}
-
-/// --- Unity LevelPlay Banner Ad Section ---
-/// Real LevelPlayBannerAdView widget (renders inline, not an overlay).
-/// Ad Unit ID configured in AdsService (levelplay_ads_service.dart).
-class _AdBannerSection extends StatefulWidget {
-  const _AdBannerSection();
-
-  @override
-  State<_AdBannerSection> createState() => _AdBannerSectionState();
-}
-
-class _AdBannerSectionState extends State<_AdBannerSection> with LevelPlayBannerAdViewListener {
-  final GlobalKey<LevelPlayBannerAdViewState> _bannerKey = GlobalKey<LevelPlayBannerAdViewState>();
-  final LevelPlayAdSize _adSize = LevelPlayAdSize.BANNER;
-  bool _adFailed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _initAd();
-  }
-
-  Future<void> _initAd() async {
-    debugPrint('AdBannerSection: Waiting for LevelPlay init...');
-    // Wait for the SDK to be initialized before loading the ad.
-    final success = await AdsService.instance.onInitialized;
-    if (success && mounted) {
-      debugPrint('AdBannerSection: LevelPlay initialized, loading ad...');
-      // Small delay to ensure the widget is fully settled in the layout.
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) {
-          _bannerKey.currentState?.loadAd();
-        }
-      });
-    } else {
-      debugPrint('AdBannerSection: LevelPlay initialization failed or timed out.');
-    }
-  }
-
-  @override
-  void dispose() {
-    _bannerKey.currentState?.destroy();
-    super.dispose();
-  }
-
-  int _tapCount = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    if (_adFailed) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: InkWell(
-          onTap: () {
-            _tapCount++;
-            if (_tapCount >= 3) {
-              // Trigger the validation tool
-              LevelPlay.validateIntegration();
-              _tapCount = 0;
-            }
-          },
-          child: Container(
-            width: double.infinity,
-            height: 60,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [context.colorScheme.primary, context.colorScheme.primaryContainer],
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 16),
-                const Icon(Icons.local_offer_rounded, color: Colors.white),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Exclusive discounts on your first 5 orders!',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    setState(() => _adFailed = false);
-                    _initAd();
-                  },
-                  icon: const Icon(Icons.refresh, color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        width: double.infinity,
-        height: _adSize.height.toDouble(),
-        decoration: BoxDecoration(
-          color: context.colorScheme.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        alignment: Alignment.center,
-        child: LevelPlayBannerAdView(
-          key: _bannerKey,
-          adUnitId: AdsService.instance.bannerAdUnitId,
-          adSize: _adSize,
-          listener: this,
-          placementName: 'HomeScreenBanner',
-        ),
-      ),
-    );
-  }
-
-  @override
-  void onAdClicked(LevelPlayAdInfo adInfo) {
-    debugPrint('Home banner clicked');
-  }
-
-  @override
-  void onAdCollapsed(LevelPlayAdInfo adInfo) {}
-
-  @override
-  void onAdDisplayFailed(LevelPlayAdInfo adInfo, LevelPlayAdError error) {
-    debugPrint('Home banner display failed: ${error.errorMessage} (Code: ${error.errorCode})');
-    if (mounted) setState(() => _adFailed = true);
-  }
-
-  @override
-  void onAdDisplayed(LevelPlayAdInfo adInfo) {
-    debugPrint('Home banner displayed');
-    if (mounted) setState(() => _adFailed = false);
-  }
-
-  @override
-  void onAdExpanded(LevelPlayAdInfo adInfo) {}
-
-  @override
-  void onAdLeftApplication(LevelPlayAdInfo adInfo) {}
-
-  @override
-  void onAdLoadFailed(LevelPlayAdError error) {
-    debugPrint('Home banner load failed: ${error.errorMessage} (Code: ${error.errorCode})');
-    if (mounted) setState(() => _adFailed = true);
-  }
-
-  @override
-  void onAdLoaded(LevelPlayAdInfo adInfo) {
-    debugPrint('Home banner loaded successfully');
-    if (mounted) {
-      setState(() {
-        _adFailed = false;
-      });
-    }
-  }
 }
 
 class _ConsumptionCalculator extends StatefulWidget {
@@ -679,19 +536,19 @@ class _ConsumptionCalculatorState extends State<_ConsumptionCalculator> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Jar Planner 📊',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              style: context.textStyle.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               'Estimate your monthly 20L jar requirements.',
-              style: TextStyle(fontSize: 12, color: context.colorScheme.outline),
+              style: context.textStyle.bodySmall?.copyWith(color: context.colorScheme.outline),
             ),
             const SizedBox(height: 20),
             Row(
               children: [
-                Text('Family Size: ${_familySize.toInt()}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text('Family Size: ${_familySize.toInt()}', style: context.textStyle.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
                 Expanded(
                   child: Slider(
                     value: _familySize,
@@ -714,10 +571,9 @@ class _ConsumptionCalculatorState extends State<_ConsumptionCalculator> {
               child: Text(
                 'You need approx $jarsNeeded jars (20L) per month.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: context.textStyle.bodyMedium?.copyWith(
                   color: context.colorScheme.primary,
                   fontWeight: FontWeight.w900,
-                  fontSize: 13,
                 ),
               ),
             ),
@@ -741,7 +597,9 @@ class _SafetyTrustSection extends StatelessWidget {
             Get.snackbar('QR Scanner', 'Opening purity scanner...', snackPosition: SnackPosition.BOTTOM);
           }),
           const SizedBox(width: 12),
-          _trustItem(context, Icons.support_agent_rounded, '24/7 Support', Colors.green),
+          _trustItem(context, Icons.support_agent_rounded, '24/7 Support', Colors.green, onTap: () {
+            Get.toNamed(AppRoutes.support);
+          }),
         ],
       ),
     );
@@ -766,7 +624,7 @@ class _SafetyTrustSection extends StatelessWidget {
               FittedBox(
                 child: Text(
                   label,
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
+                  style: context.textStyle.labelSmall?.copyWith(fontWeight: FontWeight.bold, color: color),
                 ),
               ),
             ],
@@ -777,44 +635,61 @@ class _SafetyTrustSection extends StatelessWidget {
   }
 }
 
-class _FlashDealTimer extends StatelessWidget {
+class _FlashDealTimer extends GetView<DashboardController> {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: context.colorScheme.errorContainer.withOpacityX(0.5),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: context.colorScheme.error.withOpacityX(0.2)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.bolt_rounded, color: context.colorScheme.error, size: 28),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Flash Sale Ends In:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  const SizedBox(height: 2),
-                  Text('Get 20% off on all 20L jars', style: TextStyle(fontSize: 11, color: context.colorScheme.onErrorContainer)),
-                ],
+    return Obx(() {
+      final sale = controller.activeFlashSale.value;
+      if (sale == null) return const SizedBox.shrink();
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: context.colorScheme.errorContainer.withOpacityX(0.5),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: context.colorScheme.error.withOpacityX(0.2)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.bolt_rounded, color: context.colorScheme.error, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(sale.title, style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 2),
+                    Text(sale.description ?? 'Flash Sale Ends Soon!',
+                        style: context.textStyle.labelSmall?.copyWith(color: context.colorScheme.onErrorContainer)),
+                  ],
+                ),
               ),
-            ),
-            _timerUnit('02'),
-            const Text(' : ', style: TextStyle(fontWeight: FontWeight.bold)),
-            _timerUnit('45'),
-            const Text(' : ', style: TextStyle(fontWeight: FontWeight.bold)),
-            _timerUnit('12'),
-          ],
+              _timerDisplay(context, controller.flashSaleRemaining.value),
+            ],
+          ),
         ),
-      ),
+      );
+    });
+  }
+
+  Widget _timerDisplay(BuildContext context, String time) {
+    final parts = time.split(':');
+    if (parts.length < 3) return const SizedBox();
+
+    return Row(
+      children: [
+        _timerUnit(context, parts[0]),
+        Text(' : ', style: context.textStyle.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        _timerUnit(context, parts[1]),
+        Text(' : ', style: context.textStyle.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        _timerUnit(context, parts[2]),
+      ],
     );
   }
 
-  Widget _timerUnit(String value) {
+  Widget _timerUnit(BuildContext context, String value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
@@ -823,7 +698,7 @@ class _FlashDealTimer extends StatelessWidget {
       ),
       child: Text(
         value,
-        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, fontFamily: 'monospace'),
+        style: context.textStyle.titleMedium?.copyWith(fontWeight: FontWeight.w900, fontFamily: 'monospace'),
       ),
     );
   }
@@ -851,8 +726,7 @@ class _HydrationFactCard extends GetView<DashboardController> {
               Expanded(
                 child: Obx(() => Text(
                   controller.hydrationFacts[controller.currentFactIndex.value],
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: context.textStyle.bodySmall?.copyWith(
                     fontStyle: FontStyle.italic,
                     color: context.colorScheme.primary.withOpacityX(0.8),
                   ),
@@ -873,22 +747,22 @@ class _HydrationCompanion extends GetView<DashboardController> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
               context.colorScheme.primary,
-              context.colorScheme.primary.withOpacityX(0.8),
+              context.colorScheme.primary.withBlue(255).withOpacityX(0.9),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: context.colorScheme.primary.withOpacityX(0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+              color: context.colorScheme.primary.withOpacityX(0.2),
+              blurRadius: 15,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -900,95 +774,155 @@ class _HydrationCompanion extends GetView<DashboardController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Hydration Companion 💧',
-                        style: context.textStyle.titleMedium?.copyWith(
-                          color: context.colorScheme.onPrimary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        children: [
+                          Icon(Icons.water_drop_rounded, color: Colors.blue.shade100, size: 20),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Hydration',
+                            style: context.textStyle.titleMedium?.copyWith(
+                              color: context.colorScheme.onPrimary,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Keep track of your daily water intake',
-                        style: context.textStyle.labelSmall?.copyWith(
-                          color: context.colorScheme.onPrimary.withOpacityX(0.8),
-                        ),
-                      ),
+                      const SizedBox(height: 2),
+                      Obx(() {
+                        final percentage = (controller.consumedWater.value / controller.dailyGoal.value * 100).toInt();
+                        return Text(
+                          percentage >= 100 ? "Goal Reached! 🥳" : "$percentage% of daily goal",
+                          style: context.textStyle.labelSmall?.copyWith(
+                            color: context.colorScheme.onPrimary.withOpacityX(0.8),
+                          ),
+                        );
+                      }),
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacityX(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Obx(() => Text(
-                    '${(controller.consumedWater.value / 1000).toStringAsFixed(1)}L / ${(controller.dailyGoal.value / 1000).toStringAsFixed(1)}L',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      height: 50,
+                      width: 50,
+                      child: Obx(() {
+                        final progress = (controller.consumedWater.value / controller.dailyGoal.value).clamp(0.0, 1.0);
+                        return CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 6,
+                          backgroundColor: Colors.white.withOpacityX(0.15),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            progress >= 1.0 ? Colors.greenAccent.shade400 : Colors.white,
+                          ),
+                        );
+                      }),
                     ),
-                  )),
+                    Obx(() {
+                      final percentage = (controller.consumedWater.value / controller.dailyGoal.value * 100).toInt();
+                      return Text(
+                        '$percentage%',
+                        style: context.textStyle.labelMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            Obx(() {
-              final progress = (controller.consumedWater.value / controller.dailyGoal.value).clamp(0.0, 1.0);
-              return Column(
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacityX(0.1),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 12,
-                      backgroundColor: Colors.white.withOpacityX(0.2),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        progress > 0.8 ? Colors.greenAccent : Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: _intakeBtn(context, '250ml', 250)),
-                      Spacing.w8,
-                      Expanded(child: _intakeBtn(context, '500ml', 500)),
-                      Spacing.w8,
-                      Expanded(child: _intakeBtn(context, '1L Glass', 1000)),
+                      Text(
+                        'Consumed',
+                        style: context.textStyle.labelSmall?.copyWith(
+                          color: Colors.white.withOpacityX(0.7),
+                        ),
+                      ),
+                      Obx(() => Text(
+                        '${(controller.consumedWater.value / 1000).toStringAsFixed(1)}L',
+                        style: context.textStyle.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      )),
+                    ],
+                  ),
+                  Container(width: 1, height: 20, color: Colors.white.withOpacityX(0.2)),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'Goal',
+                        style: context.textStyle.labelSmall?.copyWith(
+                          color: Colors.white.withOpacityX(0.7),
+                        ),
+                      ),
+                      Obx(() => Text(
+                        '${(controller.dailyGoal.value / 1000).toStringAsFixed(1)}L',
+                        style: context.textStyle.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      )),
                     ],
                   ),
                 ],
-              );
-            }),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: _intakeBtn(context, '250ml', 250, Icons.local_drink_rounded)),
+                const SizedBox(width: 10),
+                Expanded(child: _intakeBtn(context, '500ml', 500, Icons.water_drop_rounded)),
+                const SizedBox(width: 10),
+                Expanded(child: _intakeBtn(context, '1L', 1000, Icons.opacity_rounded)),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _intakeBtn(BuildContext context, String label, int amount) {
+  Widget _intakeBtn(BuildContext context, String label, int amount, IconData icon) {
     return InkWell(
-      onTap: () => controller.logWater(amount),
+      onTap: () {
+        controller.logWater(amount);
+        HapticFeedback.lightImpact();
+      },
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
-          color: context.colorScheme.onPrimary.withOpacityX(0.9),
-          borderRadius: BorderRadius.circular(14),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          '+ $label',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: context.colorScheme.primary,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
+        child: Column(
+          children: [
+            Icon(icon, color: context.colorScheme.primary, size: 16),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: context.textStyle.labelSmall?.copyWith(
+                color: context.colorScheme.primary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1037,7 +971,12 @@ class _ReferralBanner extends StatelessWidget {
                       minimumSize: const Size(0, 32),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    child: const Text('Invite Now', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'Invite Now',
+                      style: context.textStyle.labelSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1071,8 +1010,7 @@ class _SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: TextStyle(
-                fontSize: 20,
+              style: context.textStyle.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: context.colorScheme.primary,
               ),
@@ -1083,8 +1021,7 @@ class _SectionHeader extends StatelessWidget {
               onPressed: onViewAll,
               child: Text(
                 'View All',
-                style: TextStyle(
-                  fontSize: 14,
+                style: context.textStyle.labelLarge?.copyWith(
                   color: context.colorScheme.primary,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1125,7 +1062,14 @@ Widget _trendingCard(BuildContext context, SupplierModel item) {
                       color: context.colorScheme.error,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text('HOT', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'HOT',
+                      style: context.textStyle.labelSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1140,17 +1084,17 @@ Widget _trendingCard(BuildContext context, SupplierModel item) {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('₹${item.price.round()}', style: TextStyle(color: context.colorScheme.primary, fontWeight: FontWeight.w900)),
+                      Text('₹${item.price.round()}', style: context.textStyle.bodyLarge?.copyWith(color: context.colorScheme.primary, fontWeight: FontWeight.w900)),
                       Row(
                         children: [
                           Icon(Icons.star_rounded, size: 14, color: context.customColors.warning),
                           const SizedBox(width: 4),
-                          Text(item.rating.toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          Text(item.rating.toString(), style: context.textStyle.labelSmall?.copyWith(fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ],
@@ -1210,9 +1154,8 @@ Widget _supplierCard(BuildContext context, {
                         data.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:  TextStyle(
+                        style: context.textStyle.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          fontSize: 16,
                           color: context.colorScheme.primary,
                         ),
                       ),
@@ -1231,8 +1174,7 @@ Widget _supplierCard(BuildContext context, {
                           const SizedBox(width: 2),
                           Text(
                             data.rating.toString(),
-                            style: TextStyle(
-                              fontSize: 11,
+                            style: context.textStyle.labelSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: context.customColors.warning,
                             ),
@@ -1247,8 +1189,7 @@ Widget _supplierCard(BuildContext context, {
                   data.address,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: context.textStyle.bodySmall?.copyWith(
                     color: context.colorScheme.outline,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1282,8 +1223,7 @@ Widget _infoBadge(BuildContext context,IconData icon, String label) {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
+          style: context.textStyle.labelSmall?.copyWith(
             color: context.colorScheme.outline,
             fontWeight: FontWeight.w600,
           ),

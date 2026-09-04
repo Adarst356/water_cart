@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/common_controller.dart';
 import '../../../core/utils/extensions.dart';
 import '../../../core/widgets/image_widget.dart';
 import '../../../core/widgets/rounded_button.dart';
@@ -35,6 +36,8 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
                   child: Column(
                     children: [
                       _buildAddressSection(context),
+                      const Divider(height: 1, thickness: 8),
+                      _buildSubscriptionSection(context),
                       const Divider(height: 1, thickness: 8),
                       _buildDeliveryTimeSection(context),
                       const Divider(height: 1, thickness: 8),
@@ -157,35 +160,404 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
     });
   }
 
-  Widget _buildDeliveryTimeSection(BuildContext context) {
-    return Container(
-      color: context.colorScheme.surfaceContainerLowest,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: context.customColors.info.withOpacityX(0.1), shape: BoxShape.circle),
-            child: Icon(Icons.timer_outlined, color: context.customColors.info, size: 20),
+  Widget _buildSubscriptionSection(BuildContext context) {
+    return Obx(() {
+      final activeSub = CommonController.to.activeSubscription.value;
+      if (activeSub != null) {
+        return Container(
+          color: context.colorScheme.surfaceContainerLowest,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Subscription Status',
+                style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: context.customColors.success.withOpacityX(0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: context.customColors.success.withOpacityX(0.3),
+                    width: 1.0,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: context.customColors.success.withOpacityX(0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.workspace_premium_rounded,
+                        color: context.customColors.success,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Active Subscription Detected',
+                            style: context.textStyle.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: context.customColors.success,
+                            ),
+                          ),
+                          Text(
+                            'You already have an active ${activeSub['subscription_frequency'] ?? ''} plan.',
+                            style: context.textStyle.bodySmall?.copyWith(
+                              color: context.colorScheme.outline,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        );
+      }
+
+      final isSub = controller.isSubscription.value;
+      return Container(
+        color: context.colorScheme.surfaceContainerLowest,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// Banner switch card
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: isSub
+                    ? context.colorScheme.primary.withOpacityX(0.08)
+                    : context.colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isSub
+                      ? context.colorScheme.primary
+                      : context.colorScheme.outlineVariant.withOpacityX(0.5),
+                  width: isSub ? 1.5 : 1.0,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: context.colorScheme.primary.withOpacityX(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.repeat_rounded,
+                      color: context.colorScheme.primary,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'Subscription Order',
+                              style: context.textStyle.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.customColors.success,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                '5% OFF',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isSub
+                              ? 'Regular delivery based on your chosen frequency'
+                              : 'Enable regular scheduled delivery for this order',
+                          style: context.textStyle.bodySmall?.copyWith(
+                            color: context.colorScheme.outline,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch.adaptive(
+                    value: isSub,
+                    onChanged: (val) => controller.toggleSubscription(val),
+                    activeColor: context.colorScheme.primary,
+                  ),
+                ],
+              ),
+            ),
+
+            if (isSub) ...[
+              const SizedBox(height: 16),
+              // Frequency Selection (Daily, Alternate Days, etc.)
+              Row(
+                children: [
+                  Icon(
+                    Icons.event_repeat_rounded,
+                    size: 16,
+                    color: context.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Delivery Frequency',
+                    style: context.textStyle.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: controller.frequencies.map((freq) {
+                    final selected = controller.selectedFrequency.value == freq;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        selected: selected,
+                        label: Text(freq),
+                        labelStyle: TextStyle(
+                          fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                          color: selected
+                              ? context.colorScheme.onPrimary
+                              : context.colorScheme.onSurface,
+                          fontSize: 12,
+                        ),
+                        selectedColor: context.colorScheme.primary,
+                        backgroundColor: context.colorScheme.surface,
+                        side: BorderSide(
+                          color: selected
+                              ? context.colorScheme.primary
+                              : context.colorScheme.outlineVariant.withOpacityX(0.6),
+                        ),
+                        onSelected: (_) => controller.selectFrequency(freq),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+              // Duration Selection ("Kab tak chahiye pani")
+              Row(
+                children: [
+                  Icon(
+                    Icons.calendar_month_rounded,
+                    size: 16,
+                    color: context.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    ' (Duration)',
+                    style: context.textStyle.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: controller.durations.map((dur) {
+                    final selected = controller.selectedDuration.value == dur;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        selected: selected,
+                        label: Text(dur),
+                        labelStyle: TextStyle(
+                          fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                          color: selected
+                              ? context.colorScheme.onPrimary
+                              : context.colorScheme.onSurface,
+                          fontSize: 12,
+                        ),
+                        selectedColor: context.colorScheme.primary,
+                        backgroundColor: context.colorScheme.surface,
+                        side: BorderSide(
+                          color: selected
+                              ? context.colorScheme.primary
+                              : context.colorScheme.outlineVariant.withOpacityX(0.6),
+                        ),
+                        onSelected: (_) => controller.selectDuration(dur),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildDeliveryTimeSection(BuildContext context) {
+    return Obx(() {
+      return Container(
+        color: context.colorScheme.surfaceContainerLowest,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                const Text('Expected Delivery', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                Text('By 6:30 PM Today', style: TextStyle(color: context.colorScheme.outline, fontSize: 12)),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: context.customColors.info.withOpacityX(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.access_time_filled_rounded,
+                    color: context.customColors.info,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Choose 4-Hour Delivery Slot',
+                        style: context.textStyle.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Selected: ${controller.selectedTimeSlot.value}',
+                        style: TextStyle(
+                          color: context.colorScheme.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: context.customColors.info.withOpacityX(0.1), borderRadius: BorderRadius.circular(20)),
-            child: Text('EXPRESS', style: TextStyle(color: context.customColors.info, fontSize: 10, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
+            const SizedBox(height: 14),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 2.5,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              itemCount: controller.timeSlots.length,
+              itemBuilder: (context, index) {
+                final slot = controller.timeSlots[index];
+                final String timeText = slot['time'];
+                final String labelText = slot['label'];
+                final IconData icon = slot['icon'];
+                final isSelected = controller.selectedTimeSlot.value == timeText;
+
+                return InkWell(
+                  onTap: () => controller.selectTimeSlot(timeText),
+                  borderRadius: BorderRadius.circular(12),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? context.colorScheme.primary.withOpacityX(0.1)
+                          : context.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected
+                            ? context.colorScheme.primary
+                            : context.colorScheme.outlineVariant.withOpacityX(0.5),
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: isSelected
+                              ? context.colorScheme.primary
+                              : context.colorScheme.outline,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                labelText,
+                                style: context.textStyle.labelSmall?.copyWith(
+                                  color: isSelected
+                                      ? context.colorScheme.primary
+                                      : context.colorScheme.outline,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                timeText,
+                                style: context.textStyle.bodySmall?.copyWith(
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                  fontSize: 10.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildDeliveryNoteSection(BuildContext context) {
@@ -439,9 +811,13 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
           _priceRow(context, 'Price (${controller.cartItems.length} items)', '₹${controller.itemsTotal.round()}'),
           const SizedBox(height: 12),
           _priceRow(context, 'Platform Fee', '₹${controller.platformFee.round()}'),
-          if (controller.discount > 0) ...[
+          if (controller.couponDiscount > 0) ...[
             const SizedBox(height: 12),
-            _priceRow(context, 'Discount', '-₹${controller.discount.round()}', valueColor: context.customColors.success),
+            _priceRow(context, 'Coupon Discount', '-₹${controller.couponDiscount.round()}', valueColor: context.customColors.success),
+          ],
+          if (controller.isSubscription.value && controller.subscriptionDiscount > 0) ...[
+            const SizedBox(height: 12),
+            _priceRow(context, 'Subscription Savings (5%)', '-₹${controller.subscriptionDiscount.round()}', valueColor: context.customColors.success),
           ],
           const Divider(height: 32),
           _priceRow(
@@ -458,8 +834,12 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
               children: [
                 Icon(Icons.info_outline, size: 14, color: context.customColors.success),
                 const SizedBox(width: 8),
-                Text('You saved ₹${(controller.discount + (controller.cartItems.fold(0.0, (sum, item) => sum + (item.oldPrice > 0 ? (item.oldPrice - item.price) * item.quantity : 0)))).round()} on this order',
-                    style: TextStyle(color: context.customColors.success, fontSize: 11, fontWeight: FontWeight.bold)),
+                Expanded(
+                  child: Text(
+                    'You saved ₹${(controller.discount + (controller.cartItems.fold(0.0, (sum, item) => sum + (item.oldPrice > 0 ? (item.oldPrice - item.price) * item.quantity : 0)))).round()} on this order',
+                    style: TextStyle(color: context.customColors.success, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ],
             ),
           ),
@@ -524,16 +904,20 @@ class OrderSummaryScreen extends GetView<OrderSummaryController> {
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
                 ),
                 Text(
-                  'View price details',
-                  style: TextStyle(fontSize: 12, color: context.colorScheme.primary, fontWeight: FontWeight.bold),
+                  controller.isSubscription.value
+                      ? 'Plan: ${controller.selectedFrequency.value} (${controller.selectedDuration.value})'
+                      : 'View price details',
+                  style: TextStyle(fontSize: 11, color: context.colorScheme.primary, fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
           const SizedBox(width: 16),
           RoundedButton(
-            text: 'Place Order',
-            width: 160,
+            text: controller.isSubscription.value ? 'Start Subscription' : 'Place Order',
+            width: 170,
             onPressed: () {
               AdMobService.showInterstitialAd(
                 onAdDismissed: () => controller.placeOrder(),

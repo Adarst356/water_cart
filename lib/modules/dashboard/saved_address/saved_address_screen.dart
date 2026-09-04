@@ -33,7 +33,7 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
         ),
         title: Text(
           selectMode ? 'Select Delivery Address' : 'Saved Addresses',
-          style: TextStyle(
+          style: context.textStyle.titleLarge?.copyWith(
             color: context.colorScheme.primary,
             fontWeight: FontWeight.bold,
           ),
@@ -157,7 +157,12 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                             }
                           },
                           onEdit: () => _openSheet(context, existing: item),
-                          onDelete: () => _confirmDelete(context, item.id!),
+                          onDelete: () {
+                            final id = item.id;
+                            if (id != null) {
+                              _confirmDelete(context, id);
+                            }
+                          },
                           context: context,
                         ),
                       ),
@@ -193,11 +198,11 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Deliver Here',
-                        style: TextStyle(
-                          fontSize: 16,
+                        style: context.textStyle.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
+                          color: context.colorScheme.onPrimary,
                         ),
                       ),
                     ),
@@ -306,8 +311,7 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                             Expanded(
                               child: Text(
                                 isEdit ? 'Edit Address' : 'Add New Address',
-                                style: TextStyle(
-                                  fontSize: 18,
+                                style: context.textStyle.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: context.colorScheme.primary,
                                 ),
@@ -360,10 +364,9 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                             }
                           },
                           icon: const Icon(Icons.my_location_rounded, size: 16),
-                          label: const Text(
+                          label: Text(
                             'AUTO-FILL FROM CURRENT LOCATION',
-                            style: TextStyle(
-                              fontSize: 11,
+                            style: context.textStyle.labelSmall?.copyWith(
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -438,10 +441,9 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                         CheckboxListTile(
                           value: isDefault.value,
                           onChanged: (v) => isDefault.value = v ?? false,
-                          title: const Text(
+                          title: Text(
                             'Set as default address',
-                            style: TextStyle(
-                              fontSize: 13,
+                            style: context.textStyle.bodySmall?.copyWith(
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -455,8 +457,7 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
 
                         Text(
                           'Save address as',
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: context.textStyle.labelSmall?.copyWith(
                             fontWeight: FontWeight.w900,
                             color: context.colorScheme.outline,
                             letterSpacing: 1,
@@ -505,8 +506,7 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                                       const SizedBox(width: 6),
                                       Text(
                                         opt.label,
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: context.textStyle.labelSmall?.copyWith(
                                           fontWeight: isSelected
                                               ? FontWeight.w700
                                               : FontWeight.w500,
@@ -582,10 +582,10 @@ class SavedAddressesScreen extends GetView<SavedAddressController> {
                               ),
                               child: Text(
                                 isEdit ? 'UPDATE ADDRESS' : 'SAVE ADDRESS',
-                                style: const TextStyle(
-                                  fontSize: 14,
+                                style: context.textStyle.labelLarge?.copyWith(
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 1,
+                                  color: context.colorScheme.onPrimary,
                                 ),
                               ),
                             ),
@@ -645,7 +645,7 @@ class _Field extends StatelessWidget {
           horizontal: 14,
           vertical: 14,
         ),
-        labelStyle: const TextStyle(fontSize: 13),
+        labelStyle: context.textStyle.labelSmall,
       ),
     );
   }
@@ -734,9 +734,8 @@ class _AddressCard extends StatelessWidget {
                           children: [
                             Text(
                               address.type,
-                              style: const TextStyle(
+                              style: context.textStyle.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
                               ),
                             ),
                             if (address.isDefault)
@@ -751,10 +750,10 @@ class _AddressCard extends StatelessWidget {
                                 ),
                                 child: Text(
                                   'DEFAULT',
-                                  style: TextStyle(
+                                  style: context.textStyle.labelSmall?.copyWith(
                                     color: themeColor,
-                                    fontSize: 10,
                                     fontWeight: FontWeight.bold,
+                                    fontSize: 9,
                                   ),
                                 ),
                               ),
@@ -763,9 +762,8 @@ class _AddressCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           address.fullAddress,
-                          style: const TextStyle(
+                          style: context.textStyle.bodySmall?.copyWith(
                             color: Colors.blueGrey,
-                            fontSize: 13,
                             height: 1.5,
                           ),
                         ),
@@ -781,9 +779,8 @@ class _AddressCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 address.mobile,
-                                style: TextStyle(
+                                style: context.textStyle.bodySmall?.copyWith(
                                   color: context.colorScheme.outline,
-                                  fontSize: 13,
                                 ),
                               ),
                             ),
@@ -804,9 +801,9 @@ class _AddressCard extends StatelessWidget {
                             ),
                             child: Text(
                               'PRIMARY ADDRESS',
-                              style: TextStyle(
+                              style: context.textStyle.labelSmall?.copyWith(
                                 color: context.customColors.success,
-                                fontSize: 9,
+                                fontSize: 8,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
@@ -849,10 +846,9 @@ class _AddressCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             'Edit',
-                            style: TextStyle(
+                            style: context.textStyle.labelSmall?.copyWith(
                               color: context.colorScheme.outline,
                               fontWeight: FontWeight.w600,
-                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -884,10 +880,9 @@ class _AddressCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             'Delete',
-                            style: TextStyle(
+                            style: context.textStyle.labelSmall?.copyWith(
                               color: context.colorScheme.error,
                               fontWeight: FontWeight.w600,
-                              fontSize: 13,
                             ),
                           ),
                         ],

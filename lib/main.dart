@@ -18,9 +18,11 @@ import 'core/theme/theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+/*
   await AdsService.instance.init();
-  await AdMobService.init();
-  await UnityAdsService.init();
+*/
+ /* await AdMobService.init();
+  await UnityAdsService.init();*/
   await StorageManager.init();
 
   await Supabase.initialize(

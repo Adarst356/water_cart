@@ -21,8 +21,5 @@ class AppRoutes {
   static const orderSummary = '/orderSummary';
   static const orderSuccess = '/orderSuccess';
   static const referAndEarn = '/referAndEarn';
-
-
-
-
+  static const support = '/support';
 }

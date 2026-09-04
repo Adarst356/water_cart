@@ -19,6 +19,7 @@ import '../modules/dashboard/data/repo/dashboard_repo.dart';
 import '../modules/dashboard/order_summary/order_summary_controller.dart';
 import '../modules/dashboard/order_summary/order_summary_screen.dart';
 import '../modules/dashboard/order_summary/order_success_screen.dart';
+import '../modules/dashboard/orders/details/orders_controller.dart';
 import '../modules/dashboard/refer_and_earn/refer_and_earn_controller.dart';
 import '../modules/dashboard/refer_and_earn/refer_and_earn_screen.dart';
 import '../modules/dashboard/saved_address/saved_address_screen.dart';
@@ -29,6 +30,9 @@ import 'app_routes.dart';
 
 /// @Created by akash on 08-12-2025.
 /// Know more about author at https://akash.cloudemy.in
+
+import '../modules/dashboard/support/support_screen.dart';
+import '../modules/dashboard/support/support_screen_controller.dart';
 
 class AppPages {
   AppPages._();
@@ -78,10 +82,10 @@ class AppPages {
       name: AppRoutes.myOrderDetails,
       page: () => MyOrderDetailsScreen(),
       binding: BindingsBuilder(() {
-       //  Get.lazyPut(() => DashboardRepo());
-     /*   Get.lazyPut(() => SubscriptionController(*//*repo: Get.find()*//*));*/
+        Get.lazyPut(() => OrdersController());
       }),
-    ),    GetPage(
+    ),
+    GetPage(
       name: AppRoutes.wallet,
       page: () => WalletPaymentScreen(),
       binding: BindingsBuilder(() {
@@ -128,6 +132,13 @@ class AppPages {
       page: () => const ReferAndEarnScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => ReferAndEarnController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.support,
+      page: () => const SupportScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => SupportScreenController());
       }),
     ),
   ];

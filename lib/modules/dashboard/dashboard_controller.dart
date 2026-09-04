@@ -12,6 +12,7 @@ import '../../core/theme/theme_extensions.dart';
 import '../../core/utils/extensions.dart';
 import 'add_cart/add_cart_screen.dart';
 import 'data/model/add_cart_model.dart';
+import 'data/model/add_flash_sale_model.dart';
 import 'data/model/product_list_model.dart';
 import 'data/repo/dashboard_repo.dart';
 import 'home/home_screen.dart';
@@ -30,6 +31,10 @@ class DashboardController extends GetxController {
   final searchController = TextEditingController();
   final suppliersState = UiState<List<SupplierModel>>.none().obs;
   final cartState = UiState<List<CartModel>>.none().obs;
+  final activeFlashSale = Rxn<FlashSale>();
+  final flashSaleRemaining = '00:00:00'.obs;
+  Timer? _flashSaleTimer;
+
   final supabase = Supabase.instance.client;
   final couponController = TextEditingController();
   final appliedCoupon = Rxn<Map<String, dynamic>>();
@@ -105,6 +110,7 @@ class DashboardController extends GetxController {
     loadSuppliers();
     loadCart();
     loadAvailableCoupons();
+    loadFlashSale();
     
     // Initialize location fetching
     LocationService.to.initLocation();
@@ -127,7 +133,7 @@ class DashboardController extends GetxController {
     });
     
     userName.value = CommonController.to.userData.value?.name ?? '';
-    userName.value = CommonController.to.userData.value?.mobile ?? '';
+    mobileNumber.value = CommonController.to.userData.value?.mobile ?? '';
   }
   void updateDeliveryAddress({
     required String address,
@@ -383,8 +389,40 @@ class DashboardController extends GetxController {
         .toList();
   }
 
+  Future<void> loadFlashSale() async {
+    try {
+      final sale = await repo.getActiveFlashSale();
+      activeFlashSale.value = sale;
+      if (sale != null) {
+        _startFlashSaleTimer(sale.endAt);
+      }
+    } catch (e) {
+      debugPrint("Error loading flash sale: $e");
+    }
+  }
+
+  void _startFlashSaleTimer(DateTime endTime) {
+    _flashSaleTimer?.cancel();
+    _flashSaleTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final now = DateTime.now();
+      final difference = endTime.difference(now);
+
+      if (difference.isNegative) {
+        timer.cancel();
+        activeFlashSale.value = null;
+        flashSaleRemaining.value = "00:00:00";
+      } else {
+        String hours = difference.inHours.toString().padLeft(2, '0');
+        String minutes = (difference.inMinutes % 60).toString().padLeft(2, '0');
+        String seconds = (difference.inSeconds % 60).toString().padLeft(2, '0');
+        flashSaleRemaining.value = "$hours:$minutes:$seconds";
+      }
+    });
+  }
+
   @override
   void onClose() {
+    _flashSaleTimer?.cancel();
     super.onClose();
   }
 }

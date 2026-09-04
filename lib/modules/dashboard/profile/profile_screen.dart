@@ -25,8 +25,9 @@ class ProfileScreen extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           children: [
             _buildProfileHeader(context),
+            const SizedBox(height: 8),
+            _buildSubscriptionStatusCard(context),
             const SizedBox(height: 12),
-
 
             _buildSectionCard(
               context,
@@ -65,7 +66,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _buildSectionCard(
               context,
-              title: 'Services',
+              title: 'Services & Support',
               items: [
                 TileData(
                   icon: Icons.water_drop_outlined,
@@ -76,7 +77,15 @@ class ProfileScreen extends StatelessWidget {
                     Get.toNamed(AppRoutes.subscription);
                   },
                 ),
-
+                TileData(
+                  icon: Icons.headset_mic_outlined,
+                  iconColor: context.customColors.info,
+                  label: 'Help & Support (24/7)',
+                  subtitle: 'Toll-free call, WhatsApp & live agent',
+                  onTap: () {
+                    Get.toNamed(AppRoutes.support);
+                  },
+                ),
                 TileData(
                   icon: Icons.group_outlined,
                   iconColor: context.customColors.success,
@@ -85,14 +94,13 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () {
                     Get.toNamed(AppRoutes.referAndEarn);
                   },
-
                 ),
               ],
             ),
             const SizedBox(height: 12),
             _buildLogoutButton(context),
             const SizedBox(height: 24),
-            
+
             // --- NEW: Ad Section in Profile ---
             const AdMobBanner(),
             
@@ -543,6 +551,202 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }*/
+
+  Widget _buildSubscriptionStatusCard(BuildContext context) {
+    return Obx(() {
+      final sub = CommonController.to.activeSubscription.value;
+      final bool hasActiveSub = sub != null;
+
+      // Extract duration days
+      int totalDays = 30;
+      final durationStr = sub?['subscription_duration']?.toString() ?? '';
+      if (durationStr.contains('7')) totalDays = 7;
+      if (durationStr.contains('15')) totalDays = 15;
+      if (durationStr.contains('3')) totalDays = 90;
+
+      // Calculate remaining days
+      int remainingDays = 0;
+      double progress = 0.0;
+
+      if (hasActiveSub) {
+        final createdAt = sub['created_at'] != null
+            ? DateTime.tryParse(sub['created_at']) ?? DateTime.now()
+            : DateTime.now();
+        final diff = DateTime.now().difference(createdAt).inDays;
+        remainingDays = (totalDays - diff).clamp(0, totalDays);
+        progress = remainingDays / totalDays;
+      }
+
+      final frequency = sub?['subscription_frequency'] ?? 'Daily';
+      final waterName = sub?['water_name'] ?? 'Premium Water';
+
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.colorScheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: hasActiveSub
+                ? context.colorScheme.primary.withOpacityX(0.4)
+                : context.colorScheme.outlineVariant.withOpacityX(0.5),
+            width: hasActiveSub ? 1.5 : 1.0,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: context.colorScheme.primary.withOpacityX(0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: hasActiveSub
+                            ? context.colorScheme.primary.withOpacityX(0.12)
+                            : context.colorScheme.outline.withOpacityX(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        hasActiveSub ? Icons.workspace_premium_rounded : Icons.water_drop_outlined,
+                        color: hasActiveSub ? context.colorScheme.primary : context.colorScheme.outline,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Subscription Status',
+                          style: context.textStyle.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          hasActiveSub ? '$frequency $waterName Plan' : 'No active subscription',
+                          style: context.textStyle.bodySmall?.copyWith(
+                            color: context.colorScheme.outline,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: hasActiveSub
+                        ? context.customColors.success.withOpacityX(0.12)
+                        : context.colorScheme.outline.withOpacityX(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        hasActiveSub ? 'ACTIVE ⚡' : 'INACTIVE',
+                        style: TextStyle(
+                          color: hasActiveSub ? context.customColors.success : context.colorScheme.outline,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            if (hasActiveSub) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: context.colorScheme.primary.withOpacityX(0.05),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Plan Duration', style: TextStyle(fontSize: 12, color: context.colorScheme.outline)),
+                        Text('$totalDays Days Subscribed', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Days Remaining', style: TextStyle(fontSize: 12, color: context.colorScheme.outline)),
+                        Text('$remainingDays Days Left', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: context.colorScheme.primary)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 6,
+                        backgroundColor: context.colorScheme.outlineVariant.withOpacityX(0.3),
+                        valueColor: AlwaysStoppedAnimation<Color>(context.colorScheme.primary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+           /*   const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.repeat_rounded, size: 14, color: context.colorScheme.primary),
+                      const SizedBox(width: 4),
+                      Text('$frequency Delivery', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: context.colorScheme.outline)),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () => Get.toNamed(AppRoutes.subscription),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                    child: const Text('Manage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),*/
+            ] else ...[
+              Text(
+                'Subscribe to daily water delivery and save up to 20% on every order.',
+                style: context.textStyle.bodySmall?.copyWith(color: context.colorScheme.outline, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => Get.toNamed(AppRoutes.subscription),
+                  icon: const Icon(Icons.water_drop_rounded, size: 18),
+                  label: const Text('Get Subscription Now'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    });
+  }
 
   Widget _buildLogoutButton(BuildContext context) {
     return Padding(
